@@ -32,8 +32,7 @@ module.exports = async function handler(req, res) {
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Server is not configured yet." });
-  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
-
+const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   try {
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
