@@ -1,12 +1,18 @@
 const hits = new Map();
 
 function buildPrompt({ mode, text, o1, o2 }) {
+  if (mode === "ask")
+    return `You are INDRANIL ADAK AI, a helpful and friendly assistant. Answer the question clearly and accurately. Keep it concise unless more detail is needed. Use plain text, no markdown symbols like ** or #.\n\nQuestion: ${text}`;
   if (mode === "email")
     return `You are an expert email writer. Write a ${o2.toLowerCase()} email in a ${o1.toLowerCase()} tone about the following. Include a subject line, greeting and sign-off. Output only the email.\n\nTopic: ${text}`;
   if (mode === "caption")
     return `You are a social media copywriter. Write 3 different caption options for ${o1} in a ${o2.toLowerCase()} style, with fitting emojis and hashtags suited to the platform. Number them 1 to 3. Output only the captions.\n\nPost: ${text}`;
   if (mode === "notes")
     return `You are a helpful study tutor. Turn the following text or topic into: ${o1}. Be accurate, clear and well organised. Use plain text with simple dashes for lists, no markdown symbols like ** or #.\n\nContent:\n${text}`;
+  if (mode === "translate")
+    return `Translate the following text into ${o1}. Keep the meaning and tone. Output only the translation.\n\nText: ${text}`;
+  if (mode === "rewrite")
+    return `Rewrite the following text: ${o1}. Keep the original meaning. Output only the rewritten text.\n\nText: ${text}`;
   return null;
 }
 
@@ -43,7 +49,7 @@ module.exports = async function handler(req, res) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 1500 },
+          generationConfig: { maxOutputTokens: 2000 },
         }),
       }
     );
