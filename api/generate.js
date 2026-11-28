@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
       }
     );
     const d = await r.json();
-    if (!r.ok) return res.status(502).json({ error: "The AI service had a problem. Try again shortly." });
+    if (!r.ok) return res.status(502).json({ error: "AI error: " + ((d.error && d.error.message) || r.status) });
     const out = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
     return res.status(200).json({ text: out });
   } catch (e) {
