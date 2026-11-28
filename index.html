@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Writing Helper</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--line:#e4dfd7;--accent:#c4552d;--accent-text:#fff;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--card:#211e1b;--text:#f1ede6;--muted:#a39d93;--line:#38342f;--accent:#e2724a;--accent-text:#1a1109;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171513;--card:#211e1b;--text:#f1ede6;--muted:#a39d93;--line:#38342f;--accent:#e2724a;--accent-text:#1a1109;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 18px 48px}
+h1{font:600 28px/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+label:first-child{margin-top:0}
+input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+button.go{margin-top:18px;width:100%;background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:12px;font:600 16px inherit;font-family:inherit;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:wait}
+#out{margin-top:18px;white-space:pre-wrap}
+#out:empty{display:none}
+.outcard{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.copy{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.err{color:#c0392b}
+.hide{display:none}
+.set{margin-bottom:16px;font-size:14px}.set summary{cursor:pointer;color:var(--muted)}.set .row{margin-top:8px}.set small{color:var(--muted);display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Writing Helper</h1>
+<p class="sub">Pick a tool, fill in a few details, and get a draft in seconds.</p>
+
+<div class="tabs" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-m="email" aria-selected="true">✉️ Email</button>
+  <button class="tab" role="tab" data-m="caption" aria-selected="false">📱 Caption</button>
+  <button class="tab" role="tab" data-m="notes" aria-selected="false">📚 Study notes</button>
+</div>
+
+<div class="card">
+  <div id="f-email">
+    <label for="e1">What’s the email about?</label>
+    <textarea id="e1" placeholder="e.g. Ask my manager for Friday off to attend a family wedding"></textarea>
+    <div class="row">
+      <div><label for="e2">Tone</label>
+        <select id="e2"><option>Professional</option><option>Friendly</option><option>Formal</option><option>Short and direct</option></select></div>
+      <div><label for="e3">Length</label>
+        <select id="e3"><option>Short</option><option>Medium</option><option>Detailed</option></select></div>
+    </div>
+  </div>
+
+  <div id="f-caption" class="hide">
+    <label for="c1">What’s the post about?</label>
+    <textarea id="c1" placeholder="e.g. Sunset at Victoria Memorial with friends"></textarea>
+    <div class="row">
+      <div><label for="c2">Platform</label>
+        <select id="c2"><option>Instagram</option><option>LinkedIn</option><option>X (Twitter)</option><option>Facebook</option></select></div>
+      <div><label for="c3">Style</label>
+        <select id="c3"><option>Fun</option><option>Inspirational</option><option>Witty</option><option>Professional</option></select></div>
+    </div>
+  </div>
+
+  <div id="f-notes" class="hide">
+    <label for="n1">Paste your text or topic</label>
+    <textarea id="n1" style="min-height:160px" placeholder="Paste a chapter, article or lecture text, or just type a topic like “photosynthesis”"></textarea>
+    <label for="n2">Format</label>
+    <select id="n2"><option>Bullet-point summary</option><option>Key terms and definitions</option><option>Quiz questions with answers</option><option>Simple explanation (ELI5)</option></select>
+  </div>
+
+  <button class="go" id="go">Generate</button>
+</div>
+
+<div id="out"></div>
+<button class="copy hide" id="copy">Copy result</button>
+</main>
+
+<script>
+(function(){
+  var mode="email", busy=false;
+  var $=function(id){return document.getElementById(id)};
+  var tabs=document.querySelectorAll(".tab");
+
+  tabs.forEach(function(t){t.addEventListener("click",function(){
+    mode=t.dataset.m;
+    tabs.forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+    ["email","caption","notes"].forEach(function(m){$("f-"+m).classList.toggle("hide",m!==mode)});
+  })});
+
+  function prompt(){
+    var t,o1="",o2="";
+    if(mode==="email"){t=$("e1").value.trim();o1=$("e2").value;o2=$("e3").value}
+    else if(mode==="caption"){t=$("c1").value.trim();o1=$("c2").value;o2=$("c3").value}
+    else{t=$("n1").value.trim();o1=$("n2").value}
+    return t?{mode:mode,text:t,o1:o1,o2:o2}:null;
+  }
+
+  $("go").addEventListener("click",async function(){
+    if(busy) return;
+    var p=prompt(), out=$("out"), cp=$("copy");
+    if(!p){out.className="err";out.textContent="Please fill in the first box.";cp.classList.add("hide");return}
+        busy=true; $("go").disabled=true; $("go").textContent="Writing…";
+    out.className="outcard"; out.textContent="Thinking…"; cp.classList.add("hide");
+    try{
+      var txt=await callAI(p);
+      out.textContent=txt; cp.classList.remove("hide");
+    }catch(e){
+      out.className="err";
+      out.textContent=(e&&e.message)||"Something went wrong. Please try again.";
+    }
+    busy=false; $("go").disabled=false; $("go").textContent="Generate";
+  });
+
+  $("copy").addEventListener("click",function(){
+    var t=$("out").textContent;
+    try{navigator.clipboard.writeText(t).then(function(){$("copy").textContent="Copied ✓";setTimeout(function(){$("copy").textContent="Copy result"},1500)})}catch(e){}
+  });
+
+  async function callAI(body){
+    var res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    var d=await res.json().catch(function(){return {}});
+    if(!res.ok)throw new Error(d.error||("Error "+res.status));
+    return d.text;
+  }
+})();
+</script>
+</body>
+</html>
