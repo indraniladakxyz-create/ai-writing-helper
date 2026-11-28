@@ -32,21 +32,26 @@ module.exports = async function handler(req, res) {
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Server is not configured yet." });
-const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
   try {
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(25000),
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 1500 },
+        }),
       }
     );
     const d = await r.json();
     if (!r.ok) return res.status(502).json({ error: "AI error: " + ((d.error && d.error.message) || r.status) });
     const out = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-    return res.status(200).json({ text: out });
+    return res.status(200).json({ text: out || "No text came back. Please try again." });
   } catch (e) {
-    return res.status(502).json({ error: "Could not reach the AI service." });
+    return res.status(502).json({ error: "Request failed or timed out: " + (e && e.message ? e.message : "unknown") });
   }
 };
