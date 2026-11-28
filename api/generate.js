@@ -1,4 +1,3 @@
-// Serverless backend: the API key lives ONLY in an environment variable.
 const hits = new Map();
 
 function buildPrompt({ mode, text, o1, o2 }) {
@@ -11,10 +10,9 @@ function buildPrompt({ mode, text, o1, o2 }) {
   return null;
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
-  // Basic abuse protection: 10 requests per minute per IP (best effort)
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
@@ -52,4 +50,4 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(502).json({ error: "Could not reach the AI service." });
   }
-}
+};
