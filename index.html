@@ -14,6 +14,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:680px;margin:0 auto;padding:28px 18px 48px}
 h1{font:600 28px/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px;letter-spacing:.5px}
+h2{font:600 18px/1.3 Georgia,"Times New Roman",serif;margin:30px 0 12px}
 .credit{font-size:12px;color:var(--muted);margin:0 0 12px;letter-spacing:.3px}
 .credit a{color:var(--accent);text-decoration:none}
 .sub{color:var(--muted);margin:0 0 22px}
@@ -28,9 +29,9 @@ textarea{min-height:110px;resize:vertical}
 .row{display:flex;gap:10px}.row>div{flex:1}
 button.go{margin-top:18px;width:100%;background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:12px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 button.go:disabled{opacity:.6;cursor:wait}
-#out{margin-top:18px;white-space:pre-wrap}
-#out:empty{display:none}
-.outcard{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.out{margin-top:16px;white-space:pre-wrap}
+.out:empty{display:none}
+.outcard{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
 .copy{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .err{color:#c0392b}
 .hide{display:none}
@@ -40,12 +41,23 @@ button.go:disabled{opacity:.6;cursor:wait}
 <main>
 <h1>INDRANIL ADAK AI</h1>
 <p class="credit">Created by INDRANIL ADAK · Instagram <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener">@indr4nil</a></p>
-<p class="sub">Pick a tool, fill in a few details, and get a draft in seconds.</p>
+<p class="sub">Ask anything, or pick a tool below to get a draft in seconds.</p>
 
-<div class="tabs" role="tablist" id="tabs">
+<div class="card">
+  <label for="a1">💬 Ask anything</label>
+  <textarea id="a1" placeholder="Type any question or request…"></textarea>
+  <button class="go" id="goAsk">Ask</button>
+  <div class="out" id="outAsk"></div>
+  <button class="copy hide" id="copyAsk">Copy answer</button>
+</div>
+
+<h2>More tools</h2>
+<div class="tabs" role="tablist">
   <button class="tab" role="tab" data-m="email" aria-selected="true">✉️ Email</button>
   <button class="tab" role="tab" data-m="caption" aria-selected="false">📱 Caption</button>
   <button class="tab" role="tab" data-m="notes" aria-selected="false">📚 Study notes</button>
+  <button class="tab" role="tab" data-m="translate" aria-selected="false">🌐 Translate</button>
+  <button class="tab" role="tab" data-m="rewrite" aria-selected="false">✏️ Rewrite</button>
 </div>
 
 <div class="card">
@@ -78,30 +90,46 @@ button.go:disabled{opacity:.6;cursor:wait}
     <select id="n2"><option>Bullet-point summary</option><option>Key terms and definitions</option><option>Quiz questions with answers</option><option>Simple explanation (ELI5)</option></select>
   </div>
 
-  <button class="go" id="go">Generate</button>
-</div>
+  <div id="f-translate" class="hide">
+    <label for="t1">Text to translate</label>
+    <textarea id="t1" placeholder="Type or paste the text here"></textarea>
+    <label for="t2">Translate into</label>
+    <select id="t2"><option>English</option><option>Hindi</option><option>Bengali</option><option>Tamil</option><option>Telugu</option><option>Marathi</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option></select>
+  </div>
 
-<div id="out"></div>
-<button class="copy hide" id="copy">Copy result</button>
+  <div id="f-rewrite" class="hide">
+    <label for="r1">Text to rewrite</label>
+    <textarea id="r1" placeholder="Paste the text you want improved"></textarea>
+    <label for="r2">How?</label>
+    <select id="r2"><option>Fix grammar and spelling</option><option>Make it more professional</option><option>Make it simpler</option><option>Make it shorter</option><option>Make it more friendly</option></select>
+  </div>
+
+  <button class="go" id="goTool">Generate</button>
+  <div class="out" id="outTool"></div>
+  <button class="copy hide" id="copyTool">Copy result</button>
+</div>
 </main>
 
 <script>
 (function(){
   var mode="email", busy=false;
   var $=function(id){return document.getElementById(id)};
+  var modes=["email","caption","notes","translate","rewrite"];
   var tabs=document.querySelectorAll(".tab");
 
   tabs.forEach(function(t){t.addEventListener("click",function(){
     mode=t.dataset.m;
     tabs.forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
-    ["email","caption","notes"].forEach(function(m){$("f-"+m).classList.toggle("hide",m!==mode)});
+    modes.forEach(function(m){$("f-"+m).classList.toggle("hide",m!==mode)});
   })});
 
-  function prompt(){
+  function toolBody(){
     var t,o1="",o2="";
     if(mode==="email"){t=$("e1").value.trim();o1=$("e2").value;o2=$("e3").value}
     else if(mode==="caption"){t=$("c1").value.trim();o1=$("c2").value;o2=$("c3").value}
-    else{t=$("n1").value.trim();o1=$("n2").value}
+    else if(mode==="notes"){t=$("n1").value.trim();o1=$("n2").value}
+    else if(mode==="translate"){t=$("t1").value.trim();o1=$("t2").value}
+    else{t=$("r1").value.trim();o1=$("r2").value}
     return t?{mode:mode,text:t,o1:o1,o2:o2}:null;
   }
 
@@ -119,26 +147,36 @@ button.go:disabled{opacity:.6;cursor:wait}
     }finally{clearTimeout(timer)}
   }
 
-  $("go").addEventListener("click",async function(){
-    if(busy) return;
-    var p=prompt(), out=$("out"), cp=$("copy");
-    if(!p){out.className="err";out.textContent="Please fill in the first box.";cp.classList.add("hide");return}
-    busy=true; $("go").disabled=true; $("go").textContent="Writing…";
-    out.className="outcard"; out.textContent="Thinking…"; cp.classList.add("hide");
+  async function run(btn,idle,body,out,cp){
+    if(busy)return;
+    if(!body){out.className="out err";out.textContent="Please fill in the first box.";cp.classList.add("hide");return}
+    busy=true;btn.disabled=true;btn.textContent="Writing…";
+    out.className="out outcard";out.textContent="Thinking…";cp.classList.add("hide");
     try{
-      var txt=await callAI(p);
-      out.textContent=txt; cp.classList.remove("hide");
+      var txt=await callAI(body);
+      out.textContent=txt;cp.classList.remove("hide");
     }catch(e){
-      out.className="err";
+      out.className="out err";
       out.textContent=(e&&e.message)||"Something went wrong. Please try again.";
     }
-    busy=false; $("go").disabled=false; $("go").textContent="Generate";
+    busy=false;btn.disabled=false;btn.textContent=idle;
+  }
+
+  $("goAsk").addEventListener("click",function(){
+    var t=$("a1").value.trim();
+    run($("goAsk"),"Ask",t?{mode:"ask",text:t,o1:"",o2:""}:null,$("outAsk"),$("copyAsk"));
+  });
+  $("goTool").addEventListener("click",function(){
+    run($("goTool"),"Generate",toolBody(),$("outTool"),$("copyTool"));
   });
 
-  $("copy").addEventListener("click",function(){
-    var t=$("out").textContent;
-    try{navigator.clipboard.writeText(t).then(function(){$("copy").textContent="Copied ✓";setTimeout(function(){$("copy").textContent="Copy result"},1500)})}catch(e){}
-  });
+  function wireCopy(btn,out,label){
+    btn.addEventListener("click",function(){
+      try{navigator.clipboard.writeText(out.textContent).then(function(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=label},1500)})}catch(e){}
+    });
+  }
+  wireCopy($("copyAsk"),$("outAsk"),"Copy answer");
+  wireCopy($("copyTool"),$("outTool"),"Copy result");
 })();
 </script>
 </body>
