@@ -14,6 +14,8 @@ function buildPrompt({ mode, text, o1, o2 }) {
   return null;
 }
 
+const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
@@ -42,11 +44,27 @@ module.exports = async function handler(req, res) {
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     if (!msgs.length || msgs[msgs.length - 1].role !== "user")
       return res.status(400).json({ error: "Please type a message." });
+
+    const contents = msgs.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+    const last = contents[contents.length - 1];
+
+    const fileText = String(b.fileText || "").slice(0, 20000);
+    if (fileText) {
+      last.parts[0].text = "Attached file content:\n" + fileText + "\n\n---\n" + last.parts[0].text;
+    }
+
+    const f = b.file;
+    if (f && typeof f.data === "string") {
+      if (!FILE_TYPES.includes(f.mime)) return res.status(400).json({ error: "This file type is not supported." });
+      if (f.data.length > 4000000) return res.status(413).json({ error: "That file is too large. Please use a smaller one." });
+      last.parts.unshift({ inlineData: { mimeType: f.mime, data: f.data } });
+    }
+
     payload = {
       systemInstruction: {
-        parts: [{ text: "You are INDRANIL ADAK AI, a friendly and helpful assistant. Chat naturally, remember the conversation, and answer clearly and accurately. Keep replies concise unless more detail is needed. Use plain text, no markdown symbols like ** or #." }],
+        parts: [{ text: "You are INDRANIL AI, a friendly and helpful assistant created by Indranil Adak. Chat naturally, remember the conversation, and answer clearly and accurately. If an image or file is attached, use it to answer. Keep replies concise unless more detail is needed. Use plain text, no markdown symbols like ** or #." }],
       },
-      contents: msgs.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      contents,
       generationConfig: { maxOutputTokens: 2000 },
     };
   } else {
@@ -69,7 +87,7 @@ module.exports = async function handler(req, res) {
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(30000),
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(payload),
       }
