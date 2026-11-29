@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>INDRANIL AI</title><style>
+<title>INDRANIL AI</title>
+<style>
 :root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--line:#e4dfd7;--accent:#c4552d;--accent-text:#fff;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--card:#211e1b;--text:#f1ede6;--muted:#a39d93;--line:#38342f;--accent:#e2724a;--accent-text:#1a1109;color-scheme:dark}}
@@ -30,10 +31,15 @@ h2{font:600 18px/1.3 Georgia,"Times New Roman",serif;margin:30px 0 12px}
 .bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.err{color:#c0392b}
 .hint{color:var(--muted);font-size:14px;text-align:center;margin:auto;padding:24px 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;margin-bottom:8px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.chip button{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 6px}
 .chatrow{display:flex;gap:8px;align-items:flex-end}
 .chatrow textarea{flex:1;min-height:46px;height:46px;max-height:120px;resize:none}
+.clip{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;width:46px;height:46px;font-size:18px;cursor:pointer;flex:none}
 .send{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:0 18px;height:46px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .send:disabled{opacity:.6;cursor:wait}
+.note{color:var(--muted);font-size:12px;margin:8px 0 0}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
 label:first-child{margin-top:0}
 input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -51,16 +57,21 @@ button.go:disabled{opacity:.6;cursor:wait}
 </head>
 <body>
 <main>
-<h1>INDRANIL AI</h1><p class="credit">Created by INDRANIL ADAK · Instagram <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener">@indr4nil</a></p>
+<h1>INDRANIL AI</h1>
+<p class="credit">Created by INDRANIL ADAK · Instagram <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener">@indr4nil</a></p>
 <p class="sub">Chat with AI, or pick a tool below to get a draft in seconds.</p>
 
 <div class="card">
   <div class="chathead"><b>💬 Chat</b><button class="newchat" id="newChat">New chat</button></div>
   <div class="chat" id="chat"></div>
+  <div class="chip hide" id="chip"><span id="chipname"></span><button id="chipx" type="button" aria-label="Remove file">×</button></div>
   <div class="chatrow">
+    <button class="clip" id="clip" type="button" title="Attach an image, PDF or text file">📎</button>
+    <input type="file" id="file" class="hide" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.xml,.log,.sql,.yml,.yaml">
     <textarea id="a1" rows="1" placeholder="Type a message… (Enter to send)"></textarea>
     <button class="send" id="goAsk">Send</button>
   </div>
+  <p class="note">Attach an image, PDF or text file (up to about 3 MB). Files are processed by Google Gemini, so please don’t upload sensitive information.</p>
 </div>
 
 <h2>More tools</h2>
@@ -124,11 +135,13 @@ button.go:disabled{opacity:.6;cursor:wait}
 
 <script>
 (function(){
-  var mode="email", busy=false, cbusy=false, hist=[];
+  var mode="email", busy=false, cbusy=false, hist=[], att=null;
   var $=function(id){return document.getElementById(id)};
   var modes=["email","caption","notes","translate","rewrite"];
   var tabs=document.querySelectorAll(".tab");
   var chat=$("chat");
+  var MAXBIN=2.8*1024*1024;
+  var TEXTEXT=/\.(txt|md|csv|json|js|py|html|css|xml|log|sql|yml|yaml)$/i;
 
   tabs.forEach(function(t){t.addEventListener("click",function(){
     mode=t.dataset.m;
@@ -138,7 +151,7 @@ button.go:disabled{opacity:.6;cursor:wait}
 
   async function callAI(body){
     var ctrl=new AbortController();
-    var timer=setTimeout(function(){ctrl.abort()},40000);
+    var timer=setTimeout(function(){ctrl.abort()},45000);
     try{
       var res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal});
       var d=await res.json().catch(function(){return {}});
@@ -155,7 +168,7 @@ button.go:disabled{opacity:.6;cursor:wait}
     chat.innerHTML="";
     var h=document.createElement("div");
     h.className="hint";h.id="hint";
-    h.textContent="Say hello 👋 Ask me anything, and I’ll remember our conversation.";
+    h.textContent="Say hello 👋 Ask me anything, or attach an image, PDF or text file with 📎.";
     chat.appendChild(h);
   }
   function bubble(role,text){
@@ -166,17 +179,88 @@ button.go:disabled{opacity:.6;cursor:wait}
     chat.scrollTop=chat.scrollHeight;
     return d;
   }
+  function chatError(msg){
+    var h=$("hint");if(h)h.remove();
+    var d=bubble("bot",msg);d.className="msg bot err";
+  }
+
+  /* ---------- Attachments ---------- */
+  function setAtt(a){
+    att=a;
+    if(a){$("chipname").textContent="📎 "+a.name;$("chip").classList.remove("hide")}
+    else{$("chip").classList.add("hide");$("file").value=""}
+  }
+  function readAs(file,how){
+    return new Promise(function(ok,no){
+      var r=new FileReader();
+      r.onload=function(){ok(r.result)};
+      r.onerror=function(){no(new Error("Could not read that file."))};
+      if(how==="text")r.readAsText(file);else r.readAsDataURL(file);
+    });
+  }
+  function shrinkImage(dataUrl){
+    return new Promise(function(ok,no){
+      var im=new Image();
+      im.onload=function(){
+        var s=Math.min(1,1600/Math.max(im.width,im.height));
+        var c=document.createElement("canvas");
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        var x=c.getContext("2d");
+        x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+        x.drawImage(im,0,0,c.width,c.height);
+        ok(c.toDataURL("image/jpeg",0.85).split(",")[1]);
+      };
+      im.onerror=function(){no(new Error("Could not open that image."))};
+      im.src=dataUrl;
+    });
+  }
+
+  $("clip").addEventListener("click",function(){$("file").click()});
+  $("chipx").addEventListener("click",function(){setAtt(null)});
+  $("file").addEventListener("change",async function(){
+    var f=$("file").files[0];
+    if(!f)return;
+    try{
+      if(f.type.indexOf("image/")===0){
+        var url=await readAs(f,"url");
+        var b64=await shrinkImage(url);
+        setAtt({name:f.name,kind:"image",mime:"image/jpeg",data:b64,shown:false});
+      }else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+        if(f.size>MAXBIN)throw new Error("That PDF is too large. Please use a file under about 3 MB.");
+        var u=await readAs(f,"url");
+        setAtt({name:f.name,kind:"pdf",mime:"application/pdf",data:u.split(",")[1],shown:false});
+      }else if(f.type.indexOf("text/")===0||TEXTEXT.test(f.name)){
+        if(f.size>1000000)throw new Error("That text file is too large.");
+        var t=await readAs(f,"text");
+        setAtt({name:f.name,kind:"text",text:t.slice(0,20000),shown:false});
+      }else{
+        throw new Error("This file type isn’t supported. Please use an image, PDF or text file.");
+      }
+    }catch(e){
+      setAtt(null);
+      chatError((e&&e.message)||"Could not attach that file.");
+    }
+  });
+
   async function send(){
     if(cbusy)return;
     var t=$("a1").value.trim();
     if(!t)return;
+    var body={mode:"chat",messages:hist.concat([{role:"user",text:t}]).slice(-12)};
+    var label=t;
+    if(att){
+      if(att.kind==="text")body.fileText=att.text;
+      else body.file={mime:att.mime,data:att.data};
+      if(!att.shown){label="📎 "+att.name+"\n"+t;att.shown=true}
+    }
+    if(JSON.stringify(body).length>4200000){chatError("That file is too large. Please use a smaller one.");return}
     $("a1").value="";
     var h=$("hint");if(h)h.remove();
-    bubble("user",t);hist.push({role:"user",text:t});
+    bubble("user",label);hist.push({role:"user",text:t});
     cbusy=true;$("goAsk").disabled=true;
     var wait=bubble("bot","Thinking…");
     try{
-      var txt=await callAI({mode:"chat",messages:hist.slice(-12)});
+      var txt=await callAI(body);
       wait.textContent=txt;hist.push({role:"model",text:txt});
     }catch(e){
       wait.className="msg bot err";
@@ -193,7 +277,7 @@ button.go:disabled{opacity:.6;cursor:wait}
   });
   $("newChat").addEventListener("click",function(){
     if(cbusy)return;
-    hist=[];showHint();
+    hist=[];setAtt(null);showHint();
   });
   showHint();
 
