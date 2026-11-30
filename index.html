@@ -1,369 +1,1077 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>INDRANIL AI</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#171513">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="INDRANIL AI">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="/icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--line:#e4dfd7;--accent:#c4552d;--accent-text:#fff;color-scheme:light;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--card:#211e1b;--text:#f1ede6;--muted:#a39d93;--line:#38342f;--accent:#e2724a;--accent-text:#1a1109;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171513;--card:#211e1b;--text:#f1ede6;--muted:#a39d93;--line:#38342f;--accent:#e2724a;--accent-text:#1a1109;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:680px;margin:0 auto;padding:28px 18px 48px}
-h1{font:800 38px/1.2 "Orbitron",system-ui,sans-serif;font-size:clamp(26px,8vw,38px);margin:0 0 8px;letter-spacing:3px;text-align:center;background:linear-gradient(90deg,var(--accent),#f0a04b);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font:600 18px/1.3 Georgia,"Times New Roman",serif;margin:30px 0 12px}
-.credit{font-size:12px;color:var(--muted);margin:0 0 12px;letter-spacing:.3px;text-align:center}
-.credit a{color:var(--accent);text-decoration:none}
-.sub{color:var(--muted);margin:0 0 16px;text-align:center}
-.installwrap{text-align:center;margin:0 0 20px}
-.install{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.chathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.chathead b{font-size:15px}
-.newchat{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
-.chat{display:flex;flex-direction:column;gap:8px;min-height:140px;max-height:380px;overflow-y:auto;padding:2px;margin-bottom:12px}
-.msg{max-width:86%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.me{align-self:flex-end;background:var(--accent);color:var(--accent-text);border-bottom-right-radius:4px}
-.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg.err{color:#c0392b}
-.hint{color:var(--muted);font-size:14px;text-align:center;margin:auto;padding:24px 8px}
-.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;margin-bottom:8px}
-.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
-.chip button{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 6px}
-.chatrow{display:flex;gap:8px;align-items:flex-end}
-.chatrow textarea{flex:1;min-height:46px;height:46px;max-height:120px;resize:none}
-.clip{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;width:46px;height:46px;font-size:18px;cursor:pointer;flex:none}
-.send{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:0 18px;height:46px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
-.send:disabled{opacity:.6;cursor:wait}
-.note{color:var(--muted);font-size:12px;margin:8px 0 0}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
-label:first-child{margin-top:0}
-input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:10px}.row>div{flex:1}
-button.go{margin-top:18px;width:100%;background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:12px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
-button.go:disabled{opacity:.6;cursor:wait}
-.out{margin-top:16px;white-space:pre-wrap}
-.out:empty{display:none}
-.outcard{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.copy{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
-.err{color:#c0392b}
-.hide{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INDRANIL AI</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#121110">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="INDRANIL AI">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#121110',
+            bgCard: '#1C1A18',
+            bgPill: '#24211F',
+            bgInput: '#151412',
+            borderSubtle: '#2E2B28',
+            accent: '#F07C41',
+            accentHover: '#F68D57',
+            textMuted: '#9C968E'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #121110;
+      color: #f3f1ed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar on horizontal pill nav while keeping touch/mouse scrolling smooth */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom select arrow */
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239c968e'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
 </head>
-<body>
-<main>
-<h1>INDRANIL AI</h1>
-<p class="credit">Created by INDRANIL ADAK · Instagram <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener">@indr4nil</a></p>
-<p class="sub">Chat with AI, or pick a tool below to get a draft in seconds.</p>
-<div class="installwrap hide" id="installwrap"><button class="install" id="install" type="button">📲 Install app</button></div>
+<body class="min-h-screen flex flex-col items-center px-3.5 sm:px-5 py-5 sm:py-8 selection:bg-accent selection:text-bgMain">
 
-<div class="card">
-  <div class="chathead"><b>💬 Chat</b><button class="newchat" id="newChat">New chat</button></div>
-  <div class="chat" id="chat"></div>
-  <div class="chip hide" id="chip"><span id="chipname"></span><button id="chipx" type="button" aria-label="Remove file">×</button></div>
-  <div class="chatrow">
-    <button class="clip" id="clip" type="button" title="Attach an image, PDF or text file">📎</button>
-    <input type="file" id="file" class="hide" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.xml,.log,.sql,.yml,.yaml">
-    <textarea id="a1" rows="1" placeholder="Type a message… (Enter to send)"></textarea>
-    <button class="send" id="goAsk">Send</button>
-  </div>
-  <p class="note">Attach an image, PDF or text file (up to about 3 MB).</p>
-</div>
+  <!-- Main Container -->
+  <main class="w-full max-w-lg flex flex-col gap-4">
 
-<h2>More tools</h2>
-<div class="tabs" role="tablist">
-  <button class="tab" role="tab" data-m="email" aria-selected="true">✉️ Email</button>
-  <button class="tab" role="tab" data-m="caption" aria-selected="false">📱 Caption</button>
-  <button class="tab" role="tab" data-m="notes" aria-selected="false">📚 Study notes</button>
-  <button class="tab" role="tab" data-m="translate" aria-selected="false">🌐 Translate</button>
-  <button class="tab" role="tab" data-m="rewrite" aria-selected="false">✏️ Rewrite</button>
-  <button class="tab" role="tab" data-m="image" aria-selected="false">🎨 Image</button>
-</div>
+    <!-- Header Section -->
+    <header class="text-center flex flex-col items-center gap-1">
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-accent">
+        INDRANIL AI
+      </h1>
+      <p class="text-xs text-textMuted">
+        Created by INDRANIL ADAK &middot; Instagram 
+        <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline font-medium">@indr4nil</a>
+      </p>
+      <p class="text-xs sm:text-sm text-[#c7c2ba] mt-1 leading-relaxed max-w-sm">
+        Chat with AI, generate images, or pick a tool below to get a draft in seconds.
+      </p>
+      <button id="installBtn" type="button" class="hidden mt-2 px-4 py-1.5 rounded-full border border-accent text-accent text-xs font-semibold hover:bg-accent/10 transition-colors cursor-pointer">📲 Install app</button>
+    </header>
 
-<div class="card">
-  <div id="f-email">
-    <label for="e1">What’s the email about?</label>
-    <textarea id="e1" placeholder="e.g. Ask my manager for Friday off to attend a family wedding"></textarea>
-    <div class="row">
-      <div><label for="e2">Tone</label>
-        <select id="e2"><option>Professional</option><option>Friendly</option><option>Formal</option><option>Short and direct</option></select></div>
-      <div><label for="e3">Length</label>
-        <select id="e3"><option>Short</option><option>Medium</option><option>Detailed</option></select></div>
+    <!-- 1. Unified Horizontal Scrollable Pill Navigation Bar -->
+    <nav aria-label="AI Modes and Tools" class="w-full -mx-1 px-1">
+      <div id="unifiedNavPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <button type="button" data-mode="chat" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-md shadow-accent/15">
+          <span>💬</span>
+          <span>Chat</span>
+        </button>
+
+        <button type="button" data-mode="image" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>🎨</span>
+          <span>Image Create</span>
+        </button>
+
+        <button type="button" data-mode="email" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>✉️</span>
+          <span>Email</span>
+        </button>
+
+        <button type="button" data-mode="caption" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>📱</span>
+          <span>Caption</span>
+        </button>
+
+        <button type="button" data-mode="notes" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>📚</span>
+          <span>Study notes</span>
+        </button>
+
+        <button type="button" data-mode="translate" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>🌐</span>
+          <span>Translate</span>
+        </button>
+
+        <button type="button" data-mode="rewrite" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
+          <span>✏️</span>
+          <span>Rewrite</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 2. Bigger, More Spacious Chat Box (💬 Chat mode) -->
+    <section id="chatSection" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between min-h-[480px] sm:min-h-[510px] gap-3.5">
+      <!-- Chat Header -->
+      <div class="flex items-center justify-between border-b border-borderSubtle/60 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">💬</span>
+          <h2 class="font-semibold text-base text-white">Chat</h2>
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-accent bg-accent/10 border border-accent/25 px-2 py-0.5 rounded-full">Online</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="historyBtn" type="button" class="text-xs font-medium text-[#d6d1c9] hover:text-white bg-bgInput hover:bg-[#252320] border border-borderSubtle px-3 py-1.5 rounded-lg transition-colors cursor-pointer">🕘 History</button>
+          <button id="newChatBtn" type="button" class="text-xs font-medium text-[#d6d1c9] hover:text-white bg-bgInput hover:bg-[#252320] border border-borderSubtle px-3 py-1.5 rounded-lg transition-colors cursor-pointer">New chat</button>
+        </div>
+      </div>
+
+      <div id="historyPanel" class="hidden flex-col gap-1 max-h-[300px] overflow-y-auto rounded-xl bg-bgInput/50 border border-borderSubtle/50 p-2"></div>
+
+      <!-- Spacious Scrollable Conversation Viewport -->
+      <div id="chatMessages" class="flex-1 min-h-[340px] max-h-[390px] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50">
+        <div class="w-11 h-11 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-xl mb-3">
+          👋
+        </div>
+        <p class="text-xs sm:text-sm text-[#d6d1c9] font-medium mb-1">
+          Say hello 👋 Ask me anything
+        </p>
+        <p class="text-xs text-textMuted leading-relaxed max-w-[280px]">
+          Start typing below, or attach an image, PDF or text file with 📎 for instant help.
+        </p>
+      </div>
+
+      <!-- Attachment Preview Chip (hidden until file chosen) -->
+      <div id="chatAttachmentChip" class="hidden items-center justify-between bg-bgInput border border-borderSubtle px-3 py-2 rounded-xl text-xs text-[#e5e0d8]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="chatAttachThumb" src="" alt="Attachment preview" class="hidden w-8 h-8 rounded-lg object-cover border border-borderSubtle shrink-0" />
+          <span id="chatAttachIcon" class="text-sm shrink-0">📎</span>
+          <span id="chatAttachName" class="truncate font-medium">file.png</span>
+        </div>
+        <button id="removeChatAttachBtn" type="button" class="text-textMuted hover:text-accent p-1 font-bold cursor-pointer" title="Remove file">✕</button>
+      </div>
+
+      <!-- Bottom Composer -->
+      <div class="flex flex-col gap-1.5 pt-1">
+        <div class="flex items-end gap-2">
+          <input type="file" id="chatFileInput" class="hidden" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.xml,.log,.sql,.yml,.yaml" />
+          
+          <!-- Paperclip Button -->
+          <button id="chatAttachBtn" type="button" title="Attach image, PDF or text" class="h-11 w-11 shrink-0 flex items-center justify-center rounded-xl bg-bgInput hover:bg-[#252320] border border-borderSubtle text-textMuted hover:text-white transition-colors cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+            </svg>
+          </button>
+
+          <!-- Auto-growing Textarea -->
+          <textarea 
+            id="chatInput" 
+            rows="1"
+            placeholder="Type a message..." 
+            class="min-h-[44px] max-h-[110px] w-full min-w-0 bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-textMuted resize-none leading-snug transition-colors"
+          ></textarea>
+
+          <!-- Send Button -->
+          <button id="sendChatBtn" type="button" class="h-11 px-4 shrink-0 rounded-xl bg-accent hover:bg-accentHover active:scale-[0.98] text-bgMain font-semibold text-sm transition-all cursor-pointer shadow-md shadow-accent/15">
+            Send
+          </button>
+        </div>
+
+        <p class="text-[11px] text-textMuted px-0.5">
+          Attach an image, PDF or text file (up to about 3 MB).
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Enhanced Image Create Section (🎨 Image Create mode) -->
+    <section id="imageSection" class="hidden bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-5 shadow-xl flex-col gap-4">
+      <!-- Studio Header -->
+      <div class="flex items-center justify-between border-b border-borderSubtle/60 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎨</span>
+          <h2 class="font-semibold text-base text-white">Image Create</h2>
+        </div>
+        <span class="text-[11px] font-semibold text-accent bg-accent/10 border border-accent/25 px-2.5 py-0.5 rounded-full">
+          AI Studio
+        </span>
+      </div>
+
+      <!-- Prompt Presets ('Try a reference') -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#d6d1c9]">Try a reference</span>
+          <span class="text-[11px] text-textMuted">Tap to autofill</span>
+        </div>
+        <div id="referenceCards" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-ref="Cyberpunk Neon City" data-style="Digital Art" data-prompt="Cyberpunk neon city street in Kolkata during monsoon rain, glowing holographic signs, wet asphalt reflections, cinematic 8k" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-600 via-purple-700 to-cyan-500 flex items-center justify-center text-sm shrink-0">🌃</span>
+            <div>
+              <p class="text-xs font-semibold text-white leading-tight">Cyberpunk Neon City</p>
+              <p class="text-[10px] text-textMuted">Digital Art</p>
+            </div>
+          </button>
+
+          <button type="button" data-ref="Minimalist Logo / Art" data-style="Sketch" data-prompt="Minimalist modern geometric tiger emblem logo, warm coral and matte black vector aesthetic, clean negative space" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-sm shrink-0">💠</span>
+            <div>
+              <p class="text-xs font-semibold text-white leading-tight">Minimalist Logo / Art</p>
+              <p class="text-[10px] text-textMuted">Vector / Sketch</p>
+            </div>
+          </button>
+
+          <button type="button" data-ref="Studio Portrait 85mm" data-style="Realistic" data-prompt="Editorial studio portrait shot on 85mm f/1.4 lens, dramatic rim lighting, subtle warm golden glow, ultra-detailed skin texture" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-stone-600 via-amber-700 to-stone-900 flex items-center justify-center text-sm shrink-0">📸</span>
+            <div>
+              <p class="text-xs font-semibold text-white leading-tight">Studio Portrait 85mm</p>
+              <p class="text-[10px] text-textMuted">Realistic</p>
+            </div>
+          </button>
+
+          <button type="button" data-ref="Anime Scenic Sunset" data-style="Anime" data-prompt="Breathtaking anime scenic sunset over a quiet hillside train station, Makoto Shinkai inspired clouds, golden hour light rays" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 via-orange-400 to-indigo-800 flex items-center justify-center text-sm shrink-0">🌅</span>
+            <div>
+              <p class="text-xs font-semibold text-white leading-tight">Anime Scenic Sunset</p>
+              <p class="text-[10px] text-textMuted">Anime</p>
+            </div>
+          </button>
+
+          <button type="button" data-ref="3D Product Render" data-style="3D Render" data-prompt="Sleek matte black wireless headphones floating with warm coral accent lighting, frosted glass podium, Octane 3D product render" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 via-teal-700 to-zinc-900 flex items-center justify-center text-sm shrink-0">🧊</span>
+            <div>
+              <p class="text-xs font-semibold text-white leading-tight">3D Product Render</p>
+              <p class="text-[10px] text-textMuted">3D Render</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prompt Textarea -->
+      <div class="flex flex-col gap-1.5">
+        <label for="imagePromptInput" class="text-xs font-semibold text-[#d6d1c9]">
+          Image Prompt
+        </label>
+        <textarea 
+          id="imagePromptInput" 
+          rows="3" 
+          placeholder="Describe what you want to create, or tap a reference above..."
+          class="w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl p-3.5 text-sm text-white placeholder-textMuted resize-y transition-colors leading-relaxed"
+        ></textarea>
+      </div>
+
+      <!-- Upload Reference Image (Optional / Image-to-Image) -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-[#d6d1c9]">Upload Reference Image (Optional)</span>
+        <input type="file" id="imgStudioFileInput" class="hidden" accept="image/*" />
+        
+        <button type="button" id="imgStudioUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#221f1c] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#d6d1c9] transition-all cursor-pointer">
+          <span>🖼️</span>
+          <span>Upload a photo (AI creates a new image inspired by it)</span>
+        </button>
+
+        <!-- Thumbnail Preview for Uploaded Reference Image -->
+        <div id="imgStudioPreviewBox" class="hidden items-center justify-between bg-bgInput border border-borderSubtle p-2.5 rounded-xl">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="imgStudioThumb" src="" alt="Reference preview" class="w-12 h-12 rounded-lg object-cover border border-borderSubtle shrink-0" />
+            <div class="min-w-0">
+              <p id="imgStudioFileName" class="text-xs font-semibold text-white truncate">reference.jpg</p>
+              <p class="text-[11px] text-accent">Photo reference active</p>
+            </div>
+          </div>
+          <button type="button" id="imgStudioRemoveBtn" class="w-7 h-7 rounded-lg bg-bgPill hover:bg-accent hover:text-bgMain text-textMuted flex items-center justify-center text-xs font-bold transition-colors cursor-pointer" title="Remove reference image">
+            ×
+          </button>
+        </div>
+      </div>
+
+      <!-- Aspect Ratio Pills -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-[#d6d1c9]">Aspect Ratio</span>
+        <div id="aspectPills" class="grid grid-cols-4 gap-2">
+          <button type="button" data-ratio="1:1" class="ratio-pill py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm">
+            1:1
+          </button>
+          <button type="button" data-ratio="16:9" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            16:9
+          </button>
+          <button type="button" data-ratio="9:16" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            9:16
+          </button>
+          <button type="button" data-ratio="4:5" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            4:5
+          </button>
+        </div>
+      </div>
+
+      <!-- Art Style Pills -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-[#d6d1c9]">Art Style</span>
+        <div id="stylePills" class="flex flex-wrap gap-2">
+          <button type="button" data-style="Realistic" class="style-pill py-1.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm">
+            Realistic
+          </button>
+          <button type="button" data-style="Anime" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            Anime
+          </button>
+          <button type="button" data-style="Digital Art" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            Digital Art
+          </button>
+          <button type="button" data-style="3D Render" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            3D Render
+          </button>
+          <button type="button" data-style="Sketch" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
+            Sketch
+          </button>
+        </div>
+      </div>
+
+      <!-- Generate Image Button -->
+      <button 
+        id="generateImageBtn" 
+        type="button" 
+        class="w-full h-12 rounded-xl bg-accent hover:bg-accentHover active:scale-[0.99] text-bgMain font-bold text-sm sm:text-base transition-all cursor-pointer shadow-lg shadow-accent/15 flex items-center justify-center gap-2"
+      >
+        <span>✨</span>
+        <span>Generate Image</span>
+      </button>
+
+      <!-- Generated Image Output Card -->
+      <div id="imageOutputArea" class="hidden flex-col gap-2.5 pt-2 border-t border-borderSubtle"></div>
+    </section>
+
+    <!-- 4. Dynamic Tool Workspace Card (Email, Caption, Study notes, Translate, Rewrite) -->
+    <section id="toolSection" class="hidden bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-5 shadow-xl flex-col gap-4">
+      <!-- Content dynamically rendered by JS -->
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#262320] border border-borderSubtle text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+      Copied to clipboard!
     </div>
-  </div>
 
-  <div id="f-caption" class="hide">
-    <label for="c1">What’s the post about?</label>
-    <textarea id="c1" placeholder="e.g. Sunset at Victoria Memorial with friends"></textarea>
-    <div class="row">
-      <div><label for="c2">Platform</label>
-        <select id="c2"><option>Instagram</option><option>LinkedIn</option><option>X (Twitter)</option><option>Facebook</option></select></div>
-      <div><label for="c3">Style</label>
-        <select id="c3"><option>Fun</option><option>Inspirational</option><option>Witty</option><option>Professional</option></select></div>
-    </div>
-  </div>
+  </main>
 
-  <div id="f-notes" class="hide">
-    <label for="n1">Paste your text or topic</label>
-    <textarea id="n1" style="min-height:160px" placeholder="Paste a chapter, article or lecture text, or just type a topic like “photosynthesis”"></textarea>
-    <label for="n2">Format</label>
-    <select id="n2"><option>Bullet-point summary</option><option>Key terms and definitions</option><option>Quiz questions with answers</option><option>Simple explanation (ELI5)</option></select>
-  </div>
-
-  <div id="f-translate" class="hide">
-    <label for="t1">Text to translate</label>
-    <textarea id="t1" placeholder="Type or paste the text here"></textarea>
-    <label for="t2">Translate into</label>
-    <select id="t2"><option>English</option><option>Hindi</option><option>Bengali</option><option>Tamil</option><option>Telugu</option><option>Marathi</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option></select>
-  </div>
-
-  <div id="f-rewrite" class="hide">
-    <label for="r1">Text to rewrite</label>
-    <textarea id="r1" placeholder="Paste the text you want improved"></textarea>
-    <label for="r2">How?</label>
-    <select id="r2"><option>Fix grammar and spelling</option><option>Make it more professional</option><option>Make it simpler</option><option>Make it shorter</option><option>Make it more friendly</option></select>
-  </div>
-
-  <div id="f-image" class="hide">
-    <label for="i1">Describe the image</label>
-    <textarea id="i1" placeholder="e.g. A tiger standing on a hill at sunrise, mist in the valley"></textarea>
-    <label for="i2">Style</label>
-    <select id="i2"><option>Default</option><option>Realistic photo</option><option>Anime</option><option>Digital art</option><option>Watercolor painting</option><option>3D render</option><option>Logo design</option></select>
-    <p class="note">Free tool: a few images per visitor per day. More detail in your description gives better results.</p>
-  </div>
-
-  <button class="go" id="goTool">Generate</button>
-  <div class="out" id="outTool"></div>
-  <button class="copy hide" id="copyTool">Copy result</button>
-</div>
-</main>
-
-<script>
-(function(){
-  var mode="email", busy=false, cbusy=false, hist=[], att=null;
-  var $=function(id){return document.getElementById(id)};
-  var modes=["email","caption","notes","translate","rewrite","image"];
-  var tabs=document.querySelectorAll(".tab");
-  var chat=$("chat");
-  var MAXBIN=2.8*1024*1024;
-  var TEXTEXT=/\.(txt|md|csv|json|js|py|html|css|xml|log|sql|yml|yaml)$/i;
-
-  /* ---------- Install app (PWA) ---------- */
-  var deferred=null;
-  if("serviceWorker" in navigator){
-    window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
-  }
-  window.addEventListener("beforeinstallprompt",function(e){
-    e.preventDefault();deferred=e;$("installwrap").classList.remove("hide");
-  });
-  window.addEventListener("appinstalled",function(){
-    deferred=null;$("installwrap").classList.add("hide");
-  });
-  $("install").addEventListener("click",async function(){
-    if(!deferred)return;
-    deferred.prompt();
-    try{await deferred.userChoice}catch(e){}
-    deferred=null;$("installwrap").classList.add("hide");
-  });
-
-  tabs.forEach(function(t){t.addEventListener("click",function(){
-    mode=t.dataset.m;
-    tabs.forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
-    modes.forEach(function(m){$("f-"+m).classList.toggle("hide",m!==mode)});
-  })});
-
-  async function callAI(body){
-    var ctrl=new AbortController();
-    var timer=setTimeout(function(){ctrl.abort()},60000);
-    try{
-      var res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal});
-      var d=await res.json().catch(function(){return {}});
-      if(!res.ok)throw new Error(d.error||("Error "+res.status));
-      return body.mode==="image"?d.image:d.text;
-    }catch(e){
-      if(e&&e.name==="AbortError")throw new Error("This is taking too long. Please try again.");
-      if(e&&e.name==="TypeError")throw new Error("No internet connection. Please check and try again.");
-      throw e;
-    }finally{clearTimeout(timer)}
-  }
-
-  /* ---------- Chat ---------- */
-  function showHint(){
-    chat.innerHTML="";
-    var h=document.createElement("div");
-    h.className="hint";h.id="hint";
-    h.textContent="Say hello 👋 Ask me anything, or attach an image, PDF or text file with 📎.";
-    chat.appendChild(h);
-  }
-  function bubble(role,text){
-    var d=document.createElement("div");
-    d.className="msg "+(role==="user"?"me":"bot");
-    d.textContent=text;
-    chat.appendChild(d);
-    chat.scrollTop=chat.scrollHeight;
-    return d;
-  }
-  function chatError(msg){
-    var h=$("hint");if(h)h.remove();
-    var d=bubble("bot",msg);d.className="msg bot err";
-  }
-
-  /* ---------- Attachments ---------- */
-  function setAtt(a){
-    att=a;
-    if(a){$("chipname").textContent="📎 "+a.name;$("chip").classList.remove("hide")}
-    else{$("chip").classList.add("hide");$("file").value=""}
-  }
-  function readAs(file,how){
-    return new Promise(function(ok,no){
-      var r=new FileReader();
-      r.onload=function(){ok(r.result)};
-      r.onerror=function(){no(new Error("Could not read that file."))};
-      if(how==="text")r.readAsText(file);else r.readAsDataURL(file);
-    });
-  }
-  function shrinkImage(dataUrl){
-    return new Promise(function(ok,no){
-      var im=new Image();
-      im.onload=function(){
-        var s=Math.min(1,1600/Math.max(im.width,im.height));
-        var c=document.createElement("canvas");
-        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-        var x=c.getContext("2d");
-        x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
-        x.drawImage(im,0,0,c.width,c.height);
-        ok(c.toDataURL("image/jpeg",0.85).split(",")[1]);
-      };
-      im.onerror=function(){no(new Error("Could not open that image."))};
-      im.src=dataUrl;
-    });
-  }
-
-  $("clip").addEventListener("click",function(){$("file").click()});
-  $("chipx").addEventListener("click",function(){setAtt(null)});
-  $("file").addEventListener("change",async function(){
-    var f=$("file").files[0];
-    if(!f)return;
-    try{
-      if(f.type.indexOf("image/")===0){
-        var url=await readAs(f,"url");
-        var b64=await shrinkImage(url);
-        setAtt({name:f.name,kind:"image",mime:"image/jpeg",data:b64,shown:false});
-      }else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
-        if(f.size>MAXBIN)throw new Error("That PDF is too large. Please use a file under about 3 MB.");
-        var u=await readAs(f,"url");
-        setAtt({name:f.name,kind:"pdf",mime:"application/pdf",data:u.split(",")[1],shown:false});
-      }else if(f.type.indexOf("text/")===0||TEXTEXT.test(f.name)){
-        if(f.size>1000000)throw new Error("That text file is too large.");
-        var t=await readAs(f,"text");
-        setAtt({name:f.name,kind:"text",text:t.slice(0,20000),shown:false});
-      }else{
-        throw new Error("This file type isn’t supported. Please use an image, PDF or text file.");
+  <script>
+    // Configuration for the 5 Writing Tools (each includes image upload context support)
+    const toolsConfig = {
+      email: {
+        icon: "✉️",
+        title: "Email Writer",
+        label: "What's the email about?",
+        placeholder: "e.g. Ask my manager for Friday off to attend a family wedding",
+        uploadHint: "Attach an email screenshot or document for context",
+        opt1Label: "Tone",
+        opt1Options: ["Professional", "Friendly", "Formal", "Persuasive"],
+        opt2Label: "Length",
+        opt2Options: ["Short", "Medium", "Detailed"]
+      },
+      caption: {
+        icon: "📱",
+        title: "Caption Generator",
+        label: "What is your post or photo about?",
+        placeholder: "e.g. Sunset coffee vibes in Kolkata with my best friends",
+        uploadHint: "Upload your photo to generate matching captions",
+        opt1Label: "Platform",
+        opt1Options: ["Instagram", "LinkedIn", "X (Twitter)", "YouTube"],
+        opt2Label: "Vibe",
+        opt2Options: ["Aesthetic", "Funny", "Motivational", "Minimal"]
+      },
+      notes: {
+        icon: "📚",
+        title: "Study Notes",
+        label: "Paste your topic or study text",
+        placeholder: "e.g. Photosynthesis process and light-dependent reactions",
+        uploadHint: "Upload textbook page or handwritten notes photo",
+        opt1Label: "Format",
+        opt1Options: ["Bullet Points", "Summary", "Flashcards", "Exam Q&A"],
+        opt2Label: "Detail Level",
+        opt2Options: ["Quick Revision", "In-Depth", "Beginner Friendly"]
+      },
+      translate: {
+        icon: "🌐",
+        title: "AI Translator",
+        label: "Enter text to translate",
+        placeholder: "e.g. Hello! How can I help you today?",
+        uploadHint: "Upload an image with text (menu, sign, document) to translate",
+        opt1Label: "Source Language",
+        opt1Options: ["Auto-Detect", "English", "Bengali", "Hindi", "Spanish"],
+        opt2Label: "Target Language",
+        opt2Options: ["Bengali", "Hindi", "English", "Spanish", "French", "Japanese"]
+      },
+      rewrite: {
+        icon: "✏️",
+        title: "Smart Rewrite",
+        label: "Paste text you want to improve",
+        placeholder: "e.g. i want to tell u that the meeting is moved to tomorrow 3pm",
+        uploadHint: "Upload a screenshot of text to rewrite & polish",
+        opt1Label: "Style",
+        opt1Options: ["Polished & Professional", "Fix Grammar Only", "Short & Punchy", "Confident & Casual"],
+        opt2Label: "Format",
+        opt2Options: ["Paragraph", "Message / DM", "Formal Notice"]
       }
-    }catch(e){
-      setAtt(null);
-      chatError((e&&e.message)||"Could not attach that file.");
-    }
-  });
+    };
 
-  async function send(){
-    if(cbusy)return;
-    var t=$("a1").value.trim();
-    if(!t)return;
-    var body={mode:"chat",messages:hist.concat([{role:"user",text:t}]).slice(-12)};
-    var label=t;
-    if(att){
-      if(att.kind==="text")body.fileText=att.text;
-      else body.file={mime:att.mime,data:att.data};
-      if(!att.shown){label="📎 "+att.name+"\n"+t;att.shown=true}
-    }
-    if(JSON.stringify(body).length>4200000){chatError("That file is too large. Please use a smaller one.");return}
-    $("a1").value="";
-    var h=$("hint");if(h)h.remove();
-    bubble("user",label);hist.push({role:"user",text:t});
-    cbusy=true;$("goAsk").disabled=true;
-    var wait=bubble("bot","Thinking…");
-    try{
-      var txt=await callAI(body);
-      wait.textContent=txt;hist.push({role:"model",text:txt});
-    }catch(e){
-      wait.className="msg bot err";
-      wait.textContent=(e&&e.message)||"Something went wrong. Please try again.";
-      hist.pop();
-    }
-    cbusy=false;$("goAsk").disabled=false;
-    chat.scrollTop=chat.scrollHeight;
-    $("a1").focus();
-  }
-  $("goAsk").addEventListener("click",send);
-  $("a1").addEventListener("keydown",function(e){
-    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}
-  });
-  $("newChat").addEventListener("click",function(){
-    if(cbusy)return;
-    hist=[];setAtt(null);showHint();
-  });
-  showHint();
+    let currentMode = 'chat';
+    let selectedRatio = '1:1';
+    let selectedStyle = 'Realistic';
+    let studioRefImageUrl = null;
+    let toolAttachedImage = null;
 
-  /* ---------- Tools ---------- */
-  function toolBody(){
-    var t,o1="",o2="";
-    if(mode==="email"){t=$("e1").value.trim();o1=$("e2").value;o2=$("e3").value}
-    else if(mode==="caption"){t=$("c1").value.trim();o1=$("c2").value;o2=$("c3").value}
-    else if(mode==="notes"){t=$("n1").value.trim();o1=$("n2").value}
-    else if(mode==="translate"){t=$("t1").value.trim();o1=$("t2").value}
-    else if(mode==="image"){t=$("i1").value.trim();o1=$("i2").value}
-    else{t=$("r1").value.trim();o1=$("r2").value}
-    return t?{mode:mode,text:t,o1:o1,o2:o2}:null;
-  }
-  $("goTool").addEventListener("click",async function(){
-    if(busy)return;
-    var btn=$("goTool"),out=$("outTool"),cp=$("copyTool"),body=toolBody();
-    if(!body){out.className="out err";out.textContent="Please fill in the first box.";cp.classList.add("hide");return}
-    busy=true;btn.disabled=true;btn.textContent="Writing…";
-    out.className="out outcard";out.textContent="Thinking…";cp.classList.add("hide");
-    try{
-      if(body.mode==="image"){
-        var src=await callAI(body);
-        out.textContent="";
-        var im=document.createElement("img");
-        im.src=src;im.alt="Generated image";
-        im.style.cssText="max-width:100%;border-radius:10px;display:block";
-        var dl=document.createElement("a");
-        dl.href=src;dl.download="indranil-ai-image.jpg";dl.textContent="⬇ Download image";
-        dl.style.cssText="display:inline-block;margin-top:10px;color:var(--accent)";
-        out.appendChild(im);out.appendChild(dl);
-      }else{
-        var txt=await callAI(body);
-        out.textContent=txt;cp.classList.remove("hide");
+    const chatSection = document.getElementById('chatSection');
+    const imageSection = document.getElementById('imageSection');
+    const toolSection = document.getElementById('toolSection');
+    const navPills = document.querySelectorAll('.nav-pill');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    // 1. Unified Pill Navigation Bar Switching
+    function switchMode(mode) {
+      currentMode = mode;
+
+      navPills.forEach(pill => {
+        const isMatch = pill.getAttribute('data-mode') === mode;
+        if (isMatch) {
+          pill.className = "nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-md shadow-accent/15";
+          pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          pill.className = "nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle";
+        }
+      });
+
+      chatSection.classList.add('hidden');
+      chatSection.classList.remove('flex');
+      imageSection.classList.add('hidden');
+      imageSection.classList.remove('flex');
+      toolSection.classList.add('hidden');
+      toolSection.classList.remove('flex');
+
+      if (mode === 'chat') {
+        chatSection.classList.remove('hidden');
+        chatSection.classList.add('flex');
+      } else if (mode === 'image') {
+        imageSection.classList.remove('hidden');
+        imageSection.classList.add('flex');
+      } else if (toolsConfig[mode]) {
+        toolSection.classList.remove('hidden');
+        toolSection.classList.add('flex');
+        renderToolWorkspace(mode);
       }
-    }catch(e){
-      out.className="out err";
-      out.textContent=(e&&e.message)||"Something went wrong. Please try again.";
     }
-    busy=false;btn.disabled=false;btn.textContent="Generate";
-  });
-  $("copyTool").addEventListener("click",function(){
-    var btn=$("copyTool");
-    try{navigator.clipboard.writeText($("outTool").textContent).then(function(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy result"},1500)})}catch(e){}
-  });
-})();
-</script>
+
+    navPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        switchMode(pill.getAttribute('data-mode'));
+      });
+    });
+
+    // 2. Chat (real AI) with saved history and install button
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const historyBtn = document.getElementById('historyBtn');
+    const historyPanel = document.getElementById('historyPanel');
+    const chatAttachBtn = document.getElementById('chatAttachBtn');
+    const chatFileInput = document.getElementById('chatFileInput');
+    const chatAttachmentChip = document.getElementById('chatAttachmentChip');
+    const chatAttachThumb = document.getElementById('chatAttachThumb');
+    const chatAttachIcon = document.getElementById('chatAttachIcon');
+    const chatAttachName = document.getElementById('chatAttachName');
+    const removeChatAttachBtn = document.getElementById('removeChatAttachBtn');
+
+    let hasChatMessages = false;
+    let pendingChatFile = null;
+    let hist = [], shown = [], curId = null, cbusy = false;
+    let toolImageB64 = null;
+
+    const CHAT_BASE = 'flex-1 min-h-[340px] max-h-[390px] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50';
+    const EMPTY_HTML = `
+        <div class="w-11 h-11 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-xl mb-3">👋</div>
+        <p class="text-xs sm:text-sm text-[#d6d1c9] font-medium mb-1">Say hello 👋 Ask me anything</p>
+        <p class="text-xs text-textMuted leading-relaxed max-w-[280px]">Start typing below, or attach an image, PDF or text file with 📎 for instant help.</p>`;
+
+    // ----- helpers -----
+    function readAs(file, how) {
+      return new Promise((ok, no) => {
+        const r = new FileReader();
+        r.onload = () => ok(r.result);
+        r.onerror = () => no(new Error('Could not read that file.'));
+        if (how === 'text') r.readAsText(file); else r.readAsDataURL(file);
+      });
+    }
+    function shrinkImage(dataUrl, max) {
+      return new Promise((ok, no) => {
+        const im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, (max || 1600) / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const x = c.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(im, 0, 0, c.width, c.height);
+          ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+        };
+        im.onerror = () => no(new Error('Could not open that image.'));
+        im.src = dataUrl;
+      });
+    }
+    async function callAPI(body, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms || 60000);
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || ('Error ' + res.status));
+        return d;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('This is taking too long. Please try again.');
+        if (e && e.name === 'TypeError') throw new Error('No internet connection. Please check and try again.');
+        throw e;
+      } finally { clearTimeout(timer); }
+    }
+
+    // ----- install as app (PWA) -----
+    let deferredInstall = null;
+    const installBtn = document.getElementById('installBtn');
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; installBtn.classList.remove('hidden'); });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; installBtn.classList.add('hidden'); });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch (e) {}
+      deferredInstall = null; installBtn.classList.add('hidden');
+    });
+
+    // ----- chat bubbles -----
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px';
+    });
+
+    function appendChatBubble(text, isUser, attachmentData = null) {
+      if (!hasChatMessages) {
+        chatMessages.innerHTML = '';
+        chatMessages.classList.remove('justify-center', 'items-center', 'text-center');
+        chatMessages.classList.add('gap-3');
+        hasChatMessages = true;
+      }
+      const wrapper = document.createElement('div');
+      wrapper.className = isUser
+        ? 'self-end flex flex-col items-end gap-1.5 max-w-[84%]'
+        : 'self-start flex flex-col items-start gap-1.5 max-w-[86%]';
+      if (attachmentData) {
+        if (attachmentData.isImage && attachmentData.url) {
+          const img = document.createElement('img');
+          img.src = attachmentData.url; img.alt = attachmentData.name;
+          img.className = 'w-40 h-28 object-cover rounded-xl border border-borderSubtle shadow';
+          wrapper.appendChild(img);
+        } else {
+          const badge = document.createElement('div');
+          badge.className = 'bg-bgCard border border-borderSubtle text-xs text-[#e5e0d8] px-3 py-1.5 rounded-xl';
+          badge.textContent = '📎 ' + attachmentData.name;
+          wrapper.appendChild(badge);
+        }
+      }
+      let bubble = null;
+      if (text) {
+        bubble = document.createElement('div');
+        bubble.className = isUser
+          ? 'bg-accent text-bgMain font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm text-left leading-relaxed whitespace-pre-wrap break-words'
+          : 'bg-[#252220] border border-borderSubtle text-[#ede9e3] text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-left leading-relaxed whitespace-pre-wrap break-words';
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+      }
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return bubble;
+    }
+
+    function clearPending() {
+      pendingChatFile = null; chatFileInput.value = '';
+      chatAttachmentChip.classList.add('hidden'); chatAttachmentChip.classList.remove('flex');
+    }
+    function resetChat() {
+      hist = []; shown = []; curId = null; hasChatMessages = false; clearPending();
+      chatMessages.className = CHAT_BASE; chatMessages.innerHTML = EMPTY_HTML;
+    }
+
+    async function sendChatMessage() {
+      if (cbusy) return;
+      const text = chatInput.value.trim();
+      if (!text && !pendingChatFile) return;
+      const f = pendingChatFile;
+      const msgText = text || ('Please look at the attached file "' + f.name + '" and tell me what it contains.');
+      const body = { mode: 'chat', messages: hist.concat([{ role: 'user', text: msgText }]).slice(-12) };
+      if (f) { if (f.kind === 'text') body.fileText = f.text; else body.file = { mime: f.mime, data: f.data }; }
+      if (JSON.stringify(body).length > 4200000) { showToast('That file is too large. Please use a smaller one.'); return; }
+
+      appendChatBubble(text, true, f);
+      hist.push({ role: 'user', text: msgText });
+      shown.push({ role: 'user', text: text, att: f ? { name: f.name } : null });
+      chatInput.value = ''; chatInput.style.height = '44px'; clearPending();
+      cbusy = true; sendChatBtn.disabled = true;
+      const wait = appendChatBubble('Thinking…', false);
+      try {
+        const d = await callAPI(body, 45000);
+        wait.textContent = d.text;
+        hist.push({ role: 'model', text: d.text });
+        shown.push({ role: 'model', text: d.text });
+        saveChat();
+      } catch (e) {
+        wait.textContent = (e && e.message) || 'Something went wrong. Please try again.';
+        wait.style.color = '#f87171';
+        hist.pop(); shown.pop();
+      }
+      cbusy = false; sendChatBtn.disabled = false;
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      chatInput.focus();
+    }
+
+    sendChatBtn.addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
+    });
+    newChatBtn.addEventListener('click', () => { if (cbusy) return; resetChat(); toggleHistory(false); });
+
+    chatAttachBtn.addEventListener('click', () => chatFileInput.click());
+    removeChatAttachBtn.addEventListener('click', clearPending);
+    chatFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const isImage = file.type.startsWith('image/');
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const isText = file.type.startsWith('text/') || /\.(txt|md|csv|json|js|py|html|css|xml|log|sql|ya?ml)$/i.test(file.name);
+        const f = { name: file.name, isImage: isImage, url: isImage ? URL.createObjectURL(file) : null };
+        if (isImage) {
+          f.kind = 'image'; f.mime = 'image/jpeg';
+          f.data = await shrinkImage(await readAs(file, 'url'), 1600);
+        } else if (isPdf) {
+          if (file.size > 2.8 * 1024 * 1024) throw new Error('That PDF is too large (max about 3 MB).');
+          f.kind = 'pdf'; f.mime = 'application/pdf';
+          f.data = (await readAs(file, 'url')).split(',')[1];
+        } else if (isText) {
+          if (file.size > 1000000) throw new Error('That text file is too large.');
+          f.kind = 'text'; f.text = (await readAs(file, 'text')).slice(0, 20000);
+        } else {
+          throw new Error('Please use an image, PDF or text file.');
+        }
+        pendingChatFile = f;
+        chatAttachName.textContent = file.name;
+        if (isImage) {
+          chatAttachThumb.src = f.url; chatAttachThumb.classList.remove('hidden'); chatAttachIcon.classList.add('hidden');
+        } else {
+          chatAttachThumb.classList.add('hidden'); chatAttachIcon.classList.remove('hidden');
+        }
+        chatAttachmentChip.classList.remove('hidden'); chatAttachmentChip.classList.add('flex');
+      } catch (err) {
+        clearPending(); showToast((err && err.message) || 'Could not attach that file.');
+      }
+    });
+
+    // ----- history (saved in this browser only) -----
+    const HKEY = 'indranil_chats_v1';
+    function loadAll() { try { const a = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function saveAll(a) { try { localStorage.setItem(HKEY, JSON.stringify(a.slice(0, 40))); } catch (e) {} }
+    function saveChat() {
+      if (!shown.length) return;
+      if (!curId) curId = 'c' + Date.now();
+      const first = shown.find((m) => m.role === 'user');
+      const title = ((first && first.text) || (first && first.att && first.att.name) || 'Chat').slice(0, 48);
+      const all = loadAll().filter((c) => c.id !== curId);
+      all.unshift({ id: curId, title: title, ts: Date.now(), hist: hist.slice(-12), shown: shown.slice(-60) });
+      saveAll(all);
+      if (!historyPanel.classList.contains('hidden')) renderHistory();
+    }
+    function toggleHistory(show) {
+      const open = show === undefined ? historyPanel.classList.contains('hidden') : show;
+      if (open) { renderHistory(); historyPanel.classList.remove('hidden'); historyPanel.classList.add('flex'); }
+      else { historyPanel.classList.add('hidden'); historyPanel.classList.remove('flex'); }
+    }
+    function renderHistory() {
+      const all = loadAll();
+      historyPanel.innerHTML = '';
+      if (!all.length) {
+        historyPanel.innerHTML = '<p class="text-xs text-textMuted text-center py-4">No saved chats yet. Your conversations will appear here.</p>';
+        return;
+      }
+      all.forEach((c) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1 rounded-lg ' + (c.id === curId ? 'bg-bgCard' : '');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'flex-1 min-w-0 text-left px-2.5 py-2 rounded-lg hover:bg-[#23201d] cursor-pointer transition-colors';
+        const t = document.createElement('p'); t.className = 'text-xs sm:text-sm text-white truncate'; t.textContent = c.title;
+        const d = document.createElement('p'); d.className = 'text-[10px] text-textMuted';
+        const dt = new Date(c.ts);
+        d.textContent = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        b.append(t, d);
+        b.addEventListener('click', () => openChat(c.id));
+        const x = document.createElement('button');
+        x.type = 'button'; x.title = 'Delete this chat'; x.textContent = '×';
+        x.className = 'w-7 h-7 shrink-0 rounded-lg text-textMuted hover:text-white hover:bg-[#2d2926] text-base cursor-pointer';
+        x.addEventListener('click', () => {
+          saveAll(loadAll().filter((z) => z.id !== c.id));
+          if (c.id === curId) resetChat();
+          renderHistory();
+        });
+        row.append(b, x);
+        historyPanel.appendChild(row);
+      });
+      const foot = document.createElement('div');
+      foot.className = 'flex items-center justify-between px-1 pt-1';
+      const n = document.createElement('span'); n.className = 'text-[10px] text-textMuted'; n.textContent = 'Saved on this device only';
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'text-[11px] text-accent hover:underline cursor-pointer'; clr.textContent = 'Clear all';
+      clr.addEventListener('click', () => { if (confirm('Delete all saved chats on this device?')) { saveAll([]); resetChat(); renderHistory(); } });
+      foot.append(n, clr);
+      historyPanel.appendChild(foot);
+    }
+    function openChat(id) {
+      if (cbusy) return;
+      const c = loadAll().find((z) => z.id === id);
+      if (!c) return;
+      curId = c.id; hist = c.hist || []; shown = c.shown || []; clearPending();
+      hasChatMessages = false; chatMessages.className = CHAT_BASE; chatMessages.innerHTML = '';
+      shown.forEach((m) => appendChatBubble(m.text, m.role === 'user', m.att ? { name: m.att.name, isImage: false } : null));
+      toggleHistory(false);
+    }
+    historyBtn.addEventListener('click', () => toggleHistory());
+
+    
+    // 3. Image Create Studio Logic (References, Image-to-Image Upload, Ratio, Style, Generation)
+    const imagePromptInput = document.getElementById('imagePromptInput');
+    const refCards = document.querySelectorAll('.ref-card');
+    const imgStudioFileInput = document.getElementById('imgStudioFileInput');
+    const imgStudioUploadBtn = document.getElementById('imgStudioUploadBtn');
+    const imgStudioPreviewBox = document.getElementById('imgStudioPreviewBox');
+    const imgStudioThumb = document.getElementById('imgStudioThumb');
+    const imgStudioFileName = document.getElementById('imgStudioFileName');
+    const imgStudioRemoveBtn = document.getElementById('imgStudioRemoveBtn');
+    const generateImageBtn = document.getElementById('generateImageBtn');
+    const imageOutputArea = document.getElementById('imageOutputArea');
+
+    function setActiveStylePill(styleName) {
+      selectedStyle = styleName;
+      document.querySelectorAll('.style-pill').forEach(p => {
+        if (p.getAttribute('data-style') === styleName) {
+          p.className = "style-pill py-1.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm";
+        } else {
+          p.className = "style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle";
+        }
+      });
+    }
+
+    // Reference Preset Cards Click
+    refCards.forEach(card => {
+      card.addEventListener('click', () => {
+        refCards.forEach(c => {
+          c.classList.remove('border-accent', 'bg-[#26211d]');
+          c.classList.add('border-borderSubtle', 'bg-bgInput');
+        });
+        card.classList.remove('border-borderSubtle', 'bg-bgInput');
+        card.classList.add('border-accent', 'bg-[#26211d]');
+
+        imagePromptInput.value = card.getAttribute('data-prompt');
+        const suggestedStyle = card.getAttribute('data-style');
+        if (suggestedStyle) setActiveStylePill(suggestedStyle);
+        showToast(`Loaded "${card.getAttribute('data-ref')}" reference`);
+      });
+    });
+
+    // Reference photo upload (optional)
+    let studioRefB64 = null;
+    imgStudioUploadBtn.addEventListener('click', () => imgStudioFileInput.click());
+    imgStudioFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+        studioRefB64 = await shrinkImage(await readAs(file, 'url'), 1024);
+        studioRefImageUrl = URL.createObjectURL(file);
+        imgStudioThumb.src = studioRefImageUrl;
+        imgStudioFileName.textContent = file.name;
+        imgStudioUploadBtn.classList.add('hidden');
+        imgStudioPreviewBox.classList.remove('hidden');
+        imgStudioPreviewBox.classList.add('flex');
+      } catch (err) { showToast((err && err.message) || 'Could not use that image.'); }
+    });
+    imgStudioRemoveBtn.addEventListener('click', () => {
+      studioRefImageUrl = null; studioRefB64 = null;
+      imgStudioFileInput.value = '';
+      imgStudioPreviewBox.classList.add('hidden');
+      imgStudioPreviewBox.classList.remove('flex');
+      imgStudioUploadBtn.classList.remove('hidden');
+    });
+
+    // Aspect Ratio & Style Pills
+    document.querySelectorAll('.ratio-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRatio = btn.getAttribute('data-ratio');
+        document.querySelectorAll('.ratio-pill').forEach(p => {
+          p.className = "ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle";
+        });
+        btn.className = "ratio-pill py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm";
+      });
+    });
+
+    document.querySelectorAll('.style-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActiveStylePill(btn.getAttribute('data-style'));
+      });
+    });
+
+    function cropToRatio(src, ratio) {
+      return new Promise((ok) => {
+        const parts = ratio.split(':').map(Number);
+        const target = parts[0] / parts[1];
+        const im = new Image();
+        im.onload = () => {
+          const cur = im.width / im.height;
+          let sw = im.width, sh = im.height;
+          if (cur > target) sw = im.height * target; else sh = im.width / target;
+          const sx = (im.width - sw) / 2, sy = (im.height - sh) / 2;
+          const c = document.createElement('canvas');
+          c.width = Math.round(sw); c.height = Math.round(sh);
+          c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+          ok(c.toDataURL('image/jpeg', 0.92));
+        };
+        im.onerror = () => ok(src);
+        im.src = src;
+      });
+    }
+
+    generateImageBtn.addEventListener('click', async () => {
+      const promptVal = imagePromptInput.value.trim();
+      if (!promptVal) { showToast('Describe your image first'); return; }
+      const ratio = selectedRatio, style = selectedStyle;
+      generateImageBtn.disabled = true;
+      generateImageBtn.classList.add('opacity-75');
+      generateImageBtn.innerHTML = `<span class="animate-spin">⏳</span><span>Generating artwork...</span>`;
+      imageOutputArea.classList.remove('hidden');
+      imageOutputArea.classList.add('flex');
+      imageOutputArea.innerHTML = `
+        <div class="w-full aspect-square rounded-xl bg-bgInput border border-borderSubtle flex flex-col items-center justify-center gap-2 p-6 text-center animate-pulse-glow">
+          <span class="text-2xl">🎨</span>
+          <p class="text-xs font-medium text-[#d6d1c9]">Creating ${style} image (${ratio})...</p>
+        </div>`;
+      try {
+        const body = { mode: 'image', text: promptVal, o1: style, o2: ratio };
+        if (studioRefB64) body.refImage = studioRefB64;
+        const d = await callAPI(body, 75000);
+        const src = await cropToRatio(d.image, ratio);
+        const aspectClass =
+          ratio === '16:9' ? 'aspect-video' :
+          ratio === '9:16' ? 'aspect-[9/16] max-h-[420px] mx-auto' :
+          ratio === '4:5' ? 'aspect-[4/5] max-h-[380px] mx-auto' : 'aspect-square';
+        imageOutputArea.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Generated Result</span>
+            <button type="button" onclick="document.getElementById('generateImageBtn').click()" class="text-xs font-medium text-accent hover:underline cursor-pointer">Regenerate</button>
+          </div>
+          <div class="relative w-full ${aspectClass} rounded-xl overflow-hidden border border-borderSubtle bg-bgInput shadow-inner">
+            <img id="genImg" alt="Generated image" class="w-full h-full object-cover" />
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-3 flex items-end justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-accent bg-black/70 border border-accent/30 px-2 py-0.5 rounded mb-1">${style} &middot; ${ratio}</span>
+                <p id="genPromptText" class="text-xs text-white/90 truncate"></p>
+              </div>
+              <a id="genSave" class="shrink-0 bg-accent hover:bg-accentHover text-bgMain text-xs font-bold px-3 py-1.5 rounded-lg shadow transition-colors cursor-pointer">⬇ Save</a>
+            </div>
+          </div>`;
+        document.getElementById('genImg').src = src;
+        document.getElementById('genPromptText').textContent = promptVal;
+        const save = document.getElementById('genSave');
+        save.href = src; save.download = 'indranil-ai-' + Date.now() + '.jpg';
+      } catch (e) {
+        imageOutputArea.innerHTML = '<div id="imgErr" class="w-full rounded-xl bg-bgInput border border-borderSubtle p-4 text-xs" style="color:#f87171"></div>';
+        document.getElementById('imgErr').textContent = (e && e.message) || 'Something went wrong. Please try again.';
+      }
+      generateImageBtn.disabled = false;
+      generateImageBtn.classList.remove('opacity-75');
+      generateImageBtn.innerHTML = `<span>✨</span><span>Generate Image</span>`;
+    });
+
+    // 4. All Tools Workspace (Email, Caption, Study notes, Translate, Rewrite) with Image Upload Option
+    function renderToolWorkspace(toolKey) {
+      const cfg = toolsConfig[toolKey];
+      toolAttachedImage = null;
+      toolImageB64 = null;
+
+      toolSection.innerHTML = `
+        <!-- Tool Header -->
+        <div class="flex items-center justify-between border-b border-borderSubtle/60 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">${cfg.icon}</span>
+            <h2 class="font-semibold text-base text-white">${cfg.title}</h2>
+          </div>
+          <span class="text-[11px] font-medium text-textMuted">AI Assistant</span>
+        </div>
+
+        <!-- Upload Image / Reference Option (Included in ALL tools) -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold text-[#d6d1c9]">Upload Image / Reference (Optional)</span>
+          <input type="file" id="toolImageFileInput" class="hidden" accept="image/*" />
+          
+          <button type="button" id="toolImageUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#221f1c] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#d6d1c9] transition-all cursor-pointer">
+            <span>📎</span>
+            <span>Upload image — ${cfg.uploadHint}</span>
+          </button>
+
+          <div id="toolImagePreviewBox" class="hidden items-center justify-between bg-bgInput border border-borderSubtle p-2.5 rounded-xl">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="toolImageThumb" src="" alt="Uploaded tool context" class="w-12 h-12 rounded-lg object-cover border border-borderSubtle shrink-0" />
+              <div class="min-w-0">
+                <p id="toolImageFileName" class="text-xs font-semibold text-white truncate">attachment.jpg</p>
+                <p class="text-[11px] text-accent">Image attached for AI context</p>
+              </div>
+            </div>
+            <button type="button" id="toolImageRemoveBtn" class="w-7 h-7 rounded-lg bg-bgPill hover:bg-accent hover:text-bgMain text-textMuted flex items-center justify-center text-xs font-bold transition-colors cursor-pointer" title="Remove image">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt Input -->
+        <div class="flex flex-col gap-1.5">
+          <label for="toolPrompt" class="text-xs sm:text-sm font-semibold text-white">
+            ${cfg.label}
+          </label>
+          <textarea 
+            id="toolPrompt" 
+            rows="3" 
+            placeholder="${cfg.placeholder}"
+            class="w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl p-3.5 text-sm text-white placeholder-textMuted resize-y transition-colors leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- Dropdown Selectors -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label for="opt1Select" class="text-xs font-semibold text-[#d6d1c9]">${cfg.opt1Label}</label>
+            <select id="opt1Select" class="h-11 w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 pr-9 text-xs sm:text-sm text-white cursor-pointer transition-colors">
+              ${cfg.opt1Options.map(o => `<option value="${o}">${o}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="opt2Select" class="text-xs font-semibold text-[#d6d1c9]">${cfg.opt2Label}</label>
+            <select id="opt2Select" class="h-11 w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 pr-9 text-xs sm:text-sm text-white cursor-pointer transition-colors">
+              ${cfg.opt2Options.map(o => `<option value="${o}">${o}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Coral Generate Button -->
+        <button 
+          id="toolGenerateBtn" 
+          type="button" 
+          class="w-full h-12 rounded-xl bg-accent hover:bg-accentHover active:scale-[0.99] text-bgMain font-bold text-sm sm:text-base transition-all cursor-pointer shadow-lg shadow-accent/15 flex items-center justify-center gap-2"
+        >
+          <span>Generate</span>
+        </button>
+
+        <!-- Output Area -->
+        <div id="toolOutput" class="hidden flex-col gap-2.5 pt-2 border-t border-borderSubtle"></div>
+      `;
+
+      // Bind Tool Image Upload Handlers
+      const fileInput = document.getElementById('toolImageFileInput');
+      const uploadBtn = document.getElementById('toolImageUploadBtn');
+      const previewBox = document.getElementById('toolImagePreviewBox');
+      const thumbImg = document.getElementById('toolImageThumb');
+      const fileNameEl = document.getElementById('toolImageFileName');
+      const removeBtn = document.getElementById('toolImageRemoveBtn');
+
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+          toolImageB64 = await shrinkImage(await readAs(file, 'url'), 1280);
+          toolAttachedImage = file.name;
+          thumbImg.src = URL.createObjectURL(file);
+          fileNameEl.textContent = file.name;
+          uploadBtn.classList.add('hidden');
+          previewBox.classList.remove('hidden');
+          previewBox.classList.add('flex');
+        } catch (err) { showToast((err && err.message) || 'Could not use that image.'); }
+      });
+      removeBtn.addEventListener('click', () => {
+        toolAttachedImage = null; toolImageB64 = null;
+        fileInput.value = '';
+        previewBox.classList.add('hidden');
+        previewBox.classList.remove('flex');
+        uploadBtn.classList.remove('hidden');
+      });
+
+      // Generate (real AI)
+      document.getElementById('toolGenerateBtn').addEventListener('click', async () => {
+        const promptVal = document.getElementById('toolPrompt').value.trim() || (toolImageB64 ? 'See the attached image.' : '');
+        if (!promptVal) { showToast('Please fill in the first box'); return; }
+        const opt1 = document.getElementById('opt1Select').value;
+        const opt2 = document.getElementById('opt2Select').value;
+        const outputContainer = document.getElementById('toolOutput');
+        const btn = document.getElementById('toolGenerateBtn');
+
+        btn.disabled = true; btn.classList.add('opacity-75'); btn.textContent = 'Generating...';
+        outputContainer.classList.remove('hidden'); outputContainer.classList.add('flex');
+        outputContainer.innerHTML = `<div class="w-full rounded-xl bg-bgInput border border-borderSubtle p-4 text-xs text-textMuted animate-pulse">Crafting ${cfg.title.toLowerCase()} draft...</div>`;
+
+        try {
+          const body = { mode: toolKey, text: promptVal, o1: opt1, o2: opt2 };
+          if (toolImageB64) body.refImage = toolImageB64;
+          const d = await callAPI(body, 60000);
+          outputContainer.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span id="resLabel" class="text-xs font-semibold text-white"></span>
+              <button type="button" id="copyResultBtn" class="text-xs font-medium text-accent hover:underline cursor-pointer">Copy text</button>
+            </div>
+            <div id="resText" class="bg-bgInput border border-borderSubtle rounded-xl p-3.5 text-sm text-[#e5e0d8] whitespace-pre-line leading-relaxed"></div>`;
+          document.getElementById('resLabel').textContent = 'Result (' + opt1 + ' · ' + opt2 + ')';
+          document.getElementById('resText').textContent = d.text;
+          document.getElementById('copyResultBtn').addEventListener('click', () => {
+            const done = () => showToast('Copied to clipboard!');
+            if (navigator.clipboard) { navigator.clipboard.writeText(d.text).then(done).catch(() => {}); return; }
+            const temp = document.createElement('textarea');
+            temp.value = d.text; document.body.appendChild(temp); temp.select();
+            document.execCommand('copy'); document.body.removeChild(temp); done();
+          });
+        } catch (e) {
+          outputContainer.innerHTML = '<div id="toolErr" class="w-full rounded-xl bg-bgInput border border-borderSubtle p-4 text-xs" style="color:#f87171"></div>';
+          document.getElementById('toolErr').textContent = (e && e.message) || 'Something went wrong. Please try again.';
+        }
+        btn.disabled = false; btn.classList.remove('opacity-75'); btn.textContent = 'Generate';
+      });
+    }
+  </script>
 </body>
 </html>
