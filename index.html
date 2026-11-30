@@ -93,6 +93,7 @@ button.go:disabled{opacity:.6;cursor:wait}
   <button class="tab" role="tab" data-m="notes" aria-selected="false">📚 Study notes</button>
   <button class="tab" role="tab" data-m="translate" aria-selected="false">🌐 Translate</button>
   <button class="tab" role="tab" data-m="rewrite" aria-selected="false">✏️ Rewrite</button>
+  <button class="tab" role="tab" data-m="image" aria-selected="false">🎨 Image</button>
 </div>
 
 <div class="card">
@@ -139,6 +140,14 @@ button.go:disabled{opacity:.6;cursor:wait}
     <select id="r2"><option>Fix grammar and spelling</option><option>Make it more professional</option><option>Make it simpler</option><option>Make it shorter</option><option>Make it more friendly</option></select>
   </div>
 
+  <div id="f-image" class="hide">
+    <label for="i1">Describe the image</label>
+    <textarea id="i1" placeholder="e.g. A tiger standing on a hill at sunrise, mist in the valley"></textarea>
+    <label for="i2">Style</label>
+    <select id="i2"><option>Default</option><option>Realistic photo</option><option>Anime</option><option>Digital art</option><option>Watercolor painting</option><option>3D render</option><option>Logo design</option></select>
+    <p class="note">Free tool: a few images per visitor per day. More detail in your description gives better results.</p>
+  </div>
+
   <button class="go" id="goTool">Generate</button>
   <div class="out" id="outTool"></div>
   <button class="copy hide" id="copyTool">Copy result</button>
@@ -149,7 +158,7 @@ button.go:disabled{opacity:.6;cursor:wait}
 (function(){
   var mode="email", busy=false, cbusy=false, hist=[], att=null;
   var $=function(id){return document.getElementById(id)};
-  var modes=["email","caption","notes","translate","rewrite"];
+  var modes=["email","caption","notes","translate","rewrite","image"];
   var tabs=document.querySelectorAll(".tab");
   var chat=$("chat");
   var MAXBIN=2.8*1024*1024;
@@ -181,12 +190,12 @@ button.go:disabled{opacity:.6;cursor:wait}
 
   async function callAI(body){
     var ctrl=new AbortController();
-    var timer=setTimeout(function(){ctrl.abort()},45000);
+    var timer=setTimeout(function(){ctrl.abort()},60000);
     try{
       var res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal});
       var d=await res.json().catch(function(){return {}});
       if(!res.ok)throw new Error(d.error||("Error "+res.status));
-      return d.text;
+      return body.mode==="image"?d.image:d.text;
     }catch(e){
       if(e&&e.name==="AbortError")throw new Error("This is taking too long. Please try again.");
       if(e&&e.name==="TypeError")throw new Error("No internet connection. Please check and try again.");
@@ -319,6 +328,7 @@ button.go:disabled{opacity:.6;cursor:wait}
     else if(mode==="caption"){t=$("c1").value.trim();o1=$("c2").value;o2=$("c3").value}
     else if(mode==="notes"){t=$("n1").value.trim();o1=$("n2").value}
     else if(mode==="translate"){t=$("t1").value.trim();o1=$("t2").value}
+    else if(mode==="image"){t=$("i1").value.trim();o1=$("i2").value}
     else{t=$("r1").value.trim();o1=$("r2").value}
     return t?{mode:mode,text:t,o1:o1,o2:o2}:null;
   }
@@ -329,8 +339,20 @@ button.go:disabled{opacity:.6;cursor:wait}
     busy=true;btn.disabled=true;btn.textContent="Writing…";
     out.className="out outcard";out.textContent="Thinking…";cp.classList.add("hide");
     try{
-      var txt=await callAI(body);
-      out.textContent=txt;cp.classList.remove("hide");
+      if(body.mode==="image"){
+        var src=await callAI(body);
+        out.textContent="";
+        var im=document.createElement("img");
+        im.src=src;im.alt="Generated image";
+        im.style.cssText="max-width:100%;border-radius:10px;display:block";
+        var dl=document.createElement("a");
+        dl.href=src;dl.download="indranil-ai-image.jpg";dl.textContent="⬇ Download image";
+        dl.style.cssText="display:inline-block;margin-top:10px;color:var(--accent)";
+        out.appendChild(im);out.appendChild(dl);
+      }else{
+        var txt=await callAI(body);
+        out.textContent=txt;cp.classList.remove("hide");
+      }
     }catch(e){
       out.className="out err";
       out.textContent=(e&&e.message)||"Something went wrong. Please try again.";
