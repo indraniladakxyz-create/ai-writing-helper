@@ -1,4 +1,5 @@
 const hits = new Map();
+const imgHits = new Map();
 
 function buildPrompt({ mode, text, o1, o2 }) {
   if (mode === "email")
@@ -26,11 +27,54 @@ module.exports = async function handler(req, res) {
   recent.push(now);
   hits.set(ip, recent);
 
+  const b = req.body || {};
+
+  // ---------- Image generation (Cloudflare Workers AI, free tier) ----------
+  if (String(b.mode || "") === "image") {
+    const text = String(b.text || "").trim().slice(0, 600);
+    const style = String(b.o1 || "").slice(0, 40);
+    if (!text) return res.status(400).json({ error: "Please describe the image." });
+
+    const day = (imgHits.get(ip) || []).filter((t) => now - t < 86400000);
+    if (day.length >= 5)
+      return res.status(429).json({ error: "Daily free image limit reached. Please try again tomorrow." });
+
+    const token = process.env.CLOUDFLARE_API_TOKEN;
+    const acct = process.env.CLOUDFLARE_ACCOUNT_ID;
+    if (!token || !acct) return res.status(500).json({ error: "Image tool is not configured yet." });
+
+    try {
+      const r = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${acct}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+        {
+          method: "POST",
+          signal: AbortSignal.timeout(40000),
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: style && style !== "Default" ? `${text}, ${style} style` : text,
+            steps: 4,
+          }),
+        }
+      );
+      const d = await r.json().catch(() => ({}));
+      const img = d && d.result && d.result.image;
+      if (!r.ok || !img) {
+        const msg = d && d.errors && d.errors[0] && d.errors[0].message;
+        return res.status(502).json({ error: "Image error: " + (msg || r.status) });
+      }
+      day.push(now);
+      imgHits.set(ip, day);
+      return res.status(200).json({ image: "data:image/jpeg;base64," + img });
+    } catch (e) {
+      return res.status(502).json({ error: "Image request failed or timed out. Please try again." });
+    }
+  }
+
+  // ---------- Text, chat and file tools (Gemini) ----------
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Server is not configured yet." });
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-  const b = req.body || {};
   let payload;
 
   if (String(b.mode || "") === "chat") {
