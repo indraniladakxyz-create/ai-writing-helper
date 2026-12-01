@@ -1,21 +1,25 @@
 const hits = new Map();
 const imgHits = new Map();
 
-function buildPrompt({ mode, text, o1, o2 }) {
-  if (mode === "email")
-    return `You are an expert email writer. Write a ${o2.toLowerCase()} email in a ${o1.toLowerCase()} tone about the following. Include a subject line, greeting and sign-off. Output only the email.\n\nTopic: ${text}`;
-  if (mode === "caption")
-    return `You are a social media copywriter. Write 3 different caption options for ${o1} in a ${o2.toLowerCase()} style, with fitting emojis and hashtags suited to the platform. Number them 1 to 3. Output only the captions.\n\nPost: ${text}`;
-  if (mode === "notes")
-    return `You are a helpful study tutor. Turn the following text or topic into: ${o1}. Be accurate, clear and well organised. Use plain text with simple dashes for lists, no markdown symbols like ** or #.\n\nContent:\n${text}`;
-  if (mode === "translate")
-    return `Translate the following text into ${o1}. Keep the meaning and tone. Output only the translation.\n\nText: ${text}`;
-  if (mode === "rewrite")
-    return `Rewrite the following text: ${o1}. Keep the original meaning. Output only the rewritten text.\n\nText: ${text}`;
-  return null;
-}
-
+const STYLE_MAP = { Realistic: "photorealistic, highly detailed", Anime: "anime", "Digital Art": "digital art", "3D Render": "3D render", Sketch: "pencil sketch" };
+const RATIO_HINT = { "16:9": "wide cinematic landscape composition", "9:16": "tall vertical composition", "4:5": "portrait composition" };
 const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
+
+function buildPrompt({ mode, text, o1, o2 }, hasImg) {
+  let p = null;
+  if (mode === "email")
+    p = `You are an expert email writer. Write a ${o2.toLowerCase()} email in a ${o1.toLowerCase()} tone about the following. Include a subject line, greeting and sign-off. Output only the email.\n\nTopic: ${text}`;
+  if (mode === "caption")
+    p = `You are a social media copywriter. Write 3 different caption options for ${o1} with a ${o2.toLowerCase()} vibe, with fitting emojis and hashtags suited to the platform. Number them 1 to 3. Output only the captions.\n\nPost: ${text}`;
+  if (mode === "notes")
+    p = `You are a helpful study tutor. Turn the following text or topic into: ${o1}. Detail level: ${o2}. Be accurate, clear and well organised. Use plain text with simple dashes for lists, no markdown symbols like ** or #.\n\nContent:\n${text}`;
+  if (mode === "translate")
+    p = `Translate the following text from ${o1 === "Auto-Detect" ? "its original language" : o1} into ${o2}. Keep the meaning and tone. Output only the translation.\n\nText: ${text}`;
+  if (mode === "rewrite")
+    p = `Rewrite the following text. Style: ${o1}. Output format: ${o2}. Keep the original meaning. Output only the rewritten text.\n\nText: ${text}`;
+  if (p && hasImg) p += "\n\n(An image is attached. Use it as context.)";
+  return p;
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
@@ -28,39 +32,76 @@ module.exports = async function handler(req, res) {
   hits.set(ip, recent);
 
   const b = req.body || {};
+  const gkey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const gurl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-  // ---------- Image generation (Cloudflare Workers AI, free tier) ----------
+  // ---------- Image generation (Cloudflare Workers AI) ----------
   if (String(b.mode || "") === "image") {
     const text = String(b.text || "").trim().slice(0, 600);
     const style = String(b.o1 || "").slice(0, 40);
+    const ratio = String(b.o2 || "").slice(0, 10);
     if (!text) return res.status(400).json({ error: "Please describe the image." });
 
     const day = (imgHits.get(ip) || []).filter((t) => now - t < 86400000);
     if (day.length >= 5)
       return res.status(429).json({ error: "Daily free image limit reached. Please try again tomorrow." });
 
-    const token = process.env.CLOUDFLARE_API_TOKEN;
-    const acct = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const token = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
+    const acct = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
     if (!token || !acct) return res.status(500).json({ error: "Image tool is not configured yet." });
+
+    const styleText = STYLE_MAP[style] || (style && style !== "Default" ? style : "");
+    const hint = RATIO_HINT[ratio] || "";
+    let finalPrompt = [text, styleText, hint].filter(Boolean).join(", ");
+
+    const ref = typeof b.refImage === "string" ? b.refImage : "";
+    if (ref) {
+      if (ref.length > 3500000) return res.status(413).json({ error: "That photo is too large. Please use a smaller one." });
+      if (!gkey) return res.status(500).json({ error: "Server is not configured yet." });
+      try {
+        const gr = await fetch(gurl, {
+          method: "POST",
+          signal: AbortSignal.timeout(25000),
+          headers: { "Content-Type": "application/json", "x-goog-api-key": gkey },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { inlineData: { mimeType: "image/jpeg", data: ref } },
+              { text: `Look at this image. Write ONE detailed text-to-image prompt (max 90 words) that recreates its subject and composition with this change applied: "${text}". Preferred style: ${styleText || "Default"}. Output only the prompt.` },
+            ] }],
+            generationConfig: { maxOutputTokens: 300 },
+          }),
+        });
+        const gd = await gr.json().catch(() => ({}));
+        const p = ((gd.candidates && gd.candidates[0] && gd.candidates[0].content && gd.candidates[0].content.parts) || [])
+          .map((x) => x.text || "").join("").trim();
+        if (!gr.ok || !p) return res.status(502).json({ error: "Could not read that photo. Please try another one." });
+        finalPrompt = [p.slice(0, 1400), hint].filter(Boolean).join(", ");
+      } catch (e) {
+        return res.status(502).json({ error: "Reading the photo timed out. Please try again." });
+      }
+    }
 
     try {
       const r = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${acct}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(acct)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
         {
           method: "POST",
           signal: AbortSignal.timeout(40000),
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: style && style !== "Default" ? `${text}, ${style} style` : text,
-            steps: 4,
-          }),
+          body: JSON.stringify({ prompt: finalPrompt.slice(0, 2000), steps: 4 }),
         }
       );
       const d = await r.json().catch(() => ({}));
       const img = d && d.result && d.result.image;
       if (!r.ok || !img) {
         const msg = d && d.errors && d.errors[0] && d.errors[0].message;
-        return res.status(502).json({ error: "Image error: " + (msg || r.status) });
+        const bad = r.status === 401 || r.status === 403 || /authentication|permission/i.test(msg || "");
+        return res.status(502).json({
+          error: bad
+            ? "Image service rejected the Cloudflare token or Account ID. Please check both in Vercel settings."
+            : "Image error: " + (msg || r.status),
+        });
       }
       day.push(now);
       imgHits.set(ip, day);
@@ -71,9 +112,7 @@ module.exports = async function handler(req, res) {
   }
 
   // ---------- Text, chat and file tools (Gemini) ----------
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return res.status(500).json({ error: "Server is not configured yet." });
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  if (!gkey) return res.status(500).json({ error: "Server is not configured yet." });
 
   let payload;
 
@@ -93,9 +132,7 @@ module.exports = async function handler(req, res) {
     const last = contents[contents.length - 1];
 
     const fileText = String(b.fileText || "").slice(0, 20000);
-    if (fileText) {
-      last.parts[0].text = "Attached file content:\n" + fileText + "\n\n---\n" + last.parts[0].text;
-    }
+    if (fileText) last.parts[0].text = "Attached file content:\n" + fileText + "\n\n---\n" + last.parts[0].text;
 
     const f = b.file;
     if (f && typeof f.data === "string") {
@@ -118,24 +155,22 @@ module.exports = async function handler(req, res) {
       o1: String(b.o1 || "").slice(0, 60),
       o2: String(b.o2 || "").slice(0, 60),
     };
-    const prompt = clean.text ? buildPrompt(clean) : null;
+    const ri = typeof b.refImage === "string" ? b.refImage : "";
+    if (ri.length > 3500000) return res.status(413).json({ error: "That image is too large. Please use a smaller one." });
+    const prompt = clean.text ? buildPrompt(clean, !!ri) : null;
     if (!prompt) return res.status(400).json({ error: "Please enter some text." });
-    payload = {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { maxOutputTokens: 2000 },
-    };
+    const parts = [{ text: prompt }];
+    if (ri) parts.unshift({ inlineData: { mimeType: "image/jpeg", data: ri } });
+    payload = { contents: [{ parts }], generationConfig: { maxOutputTokens: 2000 } };
   }
 
   try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        signal: AbortSignal.timeout(30000),
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(payload),
-      }
-    );
+    const r = await fetch(gurl, {
+      method: "POST",
+      signal: AbortSignal.timeout(30000),
+      headers: { "Content-Type": "application/json", "x-goog-api-key": gkey },
+      body: JSON.stringify(payload),
+    });
     const d = await r.json();
     if (!r.ok) return res.status(502).json({ error: "AI error: " + ((d.error && d.error.message) || r.status) });
     const out = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
