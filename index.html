@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vritti</title>
+  <title>VRTTI</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0B1020">
+  <meta name="theme-color" content="#121110">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Vritti">
+  <meta name="apple-mobile-web-app-title" content="VRTTI">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,23 +16,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
   <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/insights/script.js"></script>
-  <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            bgMain: '#0B1020',
-            bgCard: '#121A30',
-            bgPill: '#1A2340',
-            bgInput: '#0E1528',
-            borderSubtle: '#26304F',
-            accent: '#2DD4BF',
-            accentHover: '#5EEAD4',
-            textMuted: '#8E9AB8'
+            bgMain: '#121110',
+            bgCard: '#1C1A18',
+            bgPill: '#24211F',
+            bgInput: '#151412',
+            borderSubtle: '#2E2B28',
+            accent: '#F07C41',
+            accentHover: '#F68D57',
+            textMuted: '#9C968E'
           },
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
@@ -44,8 +40,8 @@
   </script>
   <style>
     body {
-      background-color: #0B1020;
-      color: #EEF1FA;
+      background-color: #121110;
+      color: #f3f1ed;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -61,7 +57,7 @@
     /* Custom select arrow */
     select {
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238e9ab8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239c968e'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.85rem center;
       background-size: 1rem;
@@ -75,34 +71,29 @@
       animation: pulseGlow 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center px-3.5 sm:px-5 pt-0 pb-5 sm:pb-8 selection:bg-accent selection:text-bgMain">
+<body class="min-h-screen flex flex-col items-center px-3.5 sm:px-5 py-5 sm:py-8 selection:bg-accent selection:text-bgMain">
 
   <!-- Main Container -->
-  <main class="w-full max-w-3xl flex flex-col gap-4">
+  <main class="w-full max-w-lg flex flex-col gap-4">
 
-    <!-- Top bar: logo, name, History and New chat -->
-    <header class="sticky top-0 z-40 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 py-2.5 bg-bgMain/90 backdrop-blur border-b border-borderSubtle/60">
-      <div class="relative flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img id="brandLogo" src="/logo.png" alt="Vritti logo" class="w-9 h-9 rounded-xl object-cover" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='flex'">
-          <span id="brandFallback" style="display:none" class="w-9 h-9 rounded-xl bg-accent text-bgMain font-display font-extrabold text-lg items-center justify-center">V</span>
-          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-wider text-accent truncate">Vritti</h1>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="historyBtn" type="button" class="text-xs font-medium text-[#D3D9EC] hover:text-white bg-bgInput hover:bg-[#1E2845] border border-borderSubtle px-3 py-1.5 rounded-lg transition-colors cursor-pointer">🕘 History</button>
-          <button id="newChatBtn" type="button" class="text-xs font-medium text-bgMain bg-accent hover:bg-accentHover px-3 py-1.5 rounded-lg transition-colors cursor-pointer">＋ New chat</button>
-        </div>
-        <div id="historyPanel" class="hidden flex-col gap-1 max-h-[60vh] overflow-y-auto absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-1.75rem))] rounded-xl bg-bgCard border border-borderSubtle p-2 shadow-2xl z-50"></div>
-      </div>
-    </header>
-
-    <div class="text-center flex flex-col items-center gap-1">
-      <p class="text-xs sm:text-sm text-[#C3CAE0] leading-relaxed max-w-md">
+    <!-- Header Section -->
+    <header class="text-center flex flex-col items-center gap-1">
+      <img src="/logo.png" alt="VRTTI logo" class="w-16 h-auto mb-1" />
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-accent">
+        VRTTI
+      </h1>
+      <p class="text-xs text-textMuted">
+        Created by INDRANIL ADAK &middot; Instagram 
+        <a href="https://instagram.com/indr4nil" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline font-medium">@indr4nil</a>
+      </p>
+      <p class="text-xs sm:text-sm text-[#c7c2ba] mt-1 leading-relaxed max-w-sm">
         Chat with AI, generate images, or pick a tool below to get a draft in seconds.
       </p>
       <button id="installBtn" type="button" class="hidden mt-2 px-4 py-1.5 rounded-full border border-accent text-accent text-xs font-semibold hover:bg-accent/10 transition-colors cursor-pointer">📲 Install app</button>
-    </div>
+    </header>
 
     <!-- 1. Unified Horizontal Scrollable Pill Navigation Bar -->
     <nav aria-label="AI Modes and Tools" class="w-full -mx-1 px-1">
@@ -112,32 +103,32 @@
           <span>Chat</span>
         </button>
 
-        <button type="button" data-mode="image" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="image" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>🎨</span>
           <span>Image Create</span>
         </button>
 
-        <button type="button" data-mode="email" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="email" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>✉️</span>
           <span>Email</span>
         </button>
 
-        <button type="button" data-mode="caption" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="caption" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>📱</span>
           <span>Caption</span>
         </button>
 
-        <button type="button" data-mode="notes" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="notes" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>📚</span>
           <span>Study notes</span>
         </button>
 
-        <button type="button" data-mode="translate" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="translate" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>🌐</span>
           <span>Translate</span>
         </button>
 
-        <button type="button" data-mode="rewrite" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle">
+        <button type="button" data-mode="rewrite" class="nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle">
           <span>✏️</span>
           <span>Rewrite</span>
         </button>
@@ -145,7 +136,7 @@
     </nav>
 
     <!-- 2. Bigger, More Spacious Chat Box (💬 Chat mode) -->
-    <section id="chatSection" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between min-h-[calc(100vh-13rem)] gap-3.5">
+    <section id="chatSection" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between min-h-[480px] sm:min-h-[510px] gap-3.5">
       <!-- Chat Header -->
       <div class="flex items-center justify-between border-b border-borderSubtle/60 pb-3">
         <div class="flex items-center gap-2">
@@ -153,14 +144,20 @@
           <h2 class="font-semibold text-base text-white">Chat</h2>
           <span class="text-[10px] uppercase tracking-wider font-semibold text-accent bg-accent/10 border border-accent/25 px-2 py-0.5 rounded-full">Online</span>
         </div>
+        <div class="flex items-center gap-2">
+          <button id="historyBtn" type="button" class="text-xs font-medium text-[#d6d1c9] hover:text-white bg-bgInput hover:bg-[#252320] border border-borderSubtle px-3 py-1.5 rounded-lg transition-colors cursor-pointer">🕘 History</button>
+          <button id="newChatBtn" type="button" class="text-xs font-medium text-[#d6d1c9] hover:text-white bg-bgInput hover:bg-[#252320] border border-borderSubtle px-3 py-1.5 rounded-lg transition-colors cursor-pointer">New chat</button>
+        </div>
       </div>
 
+      <div id="historyPanel" class="hidden flex-col gap-1 max-h-[300px] overflow-y-auto rounded-xl bg-bgInput/50 border border-borderSubtle/50 p-2"></div>
+
       <!-- Spacious Scrollable Conversation Viewport -->
-      <div id="chatMessages" class="flex-1 min-h-[45vh] max-h-[62vh] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50">
+      <div id="chatMessages" class="flex-1 min-h-[340px] max-h-[390px] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50">
         <div class="w-11 h-11 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-xl mb-3">
           👋
         </div>
-        <p class="text-xs sm:text-sm text-[#D3D9EC] font-medium mb-1">
+        <p class="text-xs sm:text-sm text-[#d6d1c9] font-medium mb-1">
           Say hello 👋 Ask me anything
         </p>
         <p class="text-xs text-textMuted leading-relaxed max-w-[280px]">
@@ -169,7 +166,7 @@
       </div>
 
       <!-- Attachment Preview Chip (hidden until file chosen) -->
-      <div id="chatAttachmentChip" class="hidden items-center justify-between bg-bgInput border border-borderSubtle px-3 py-2 rounded-xl text-xs text-[#E2E6F3]">
+      <div id="chatAttachmentChip" class="hidden items-center justify-between bg-bgInput border border-borderSubtle px-3 py-2 rounded-xl text-xs text-[#e5e0d8]">
         <div class="flex items-center gap-2.5 min-w-0">
           <img id="chatAttachThumb" src="" alt="Attachment preview" class="hidden w-8 h-8 rounded-lg object-cover border border-borderSubtle shrink-0" />
           <span id="chatAttachIcon" class="text-sm shrink-0">📎</span>
@@ -184,7 +181,7 @@
           <input type="file" id="chatFileInput" class="hidden" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.xml,.log,.sql,.yml,.yaml" />
           
           <!-- Paperclip Button -->
-          <button id="chatAttachBtn" type="button" title="Attach image, PDF or text" class="h-11 w-11 shrink-0 flex items-center justify-center rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle text-textMuted hover:text-white transition-colors cursor-pointer">
+          <button id="chatAttachBtn" type="button" title="Attach image, PDF or text" class="h-11 w-11 shrink-0 flex items-center justify-center rounded-xl bg-bgInput hover:bg-[#252320] border border-borderSubtle text-textMuted hover:text-white transition-colors cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
             </svg>
@@ -195,7 +192,7 @@
             id="chatInput" 
             rows="1"
             placeholder="Type a message..." 
-            class="min-h-[52px] max-h-[180px] w-full min-w-0 bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-4 py-3 text-base text-white placeholder-textMuted resize-none leading-snug transition-colors"
+            class="min-h-[44px] max-h-[110px] w-full min-w-0 bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-textMuted resize-none leading-snug transition-colors"
           ></textarea>
 
           <!-- Send Button -->
@@ -226,11 +223,11 @@
       <!-- Prompt Presets ('Try a reference') -->
       <div class="flex flex-col gap-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-[#D3D9EC]">Try a reference</span>
+          <span class="text-xs font-semibold text-[#d6d1c9]">Try a reference</span>
           <span class="text-[11px] text-textMuted">Tap to autofill</span>
         </div>
         <div id="referenceCards" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" data-ref="Cyberpunk Neon City" data-style="Digital Art" data-prompt="Cyberpunk neon city street in Kolkata during monsoon rain, glowing holographic signs, wet asphalt reflections, cinematic 8k" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle transition-all cursor-pointer text-left">
+          <button type="button" data-ref="Cyberpunk Neon City" data-style="Digital Art" data-prompt="Cyberpunk neon city street in Kolkata during monsoon rain, glowing holographic signs, wet asphalt reflections, cinematic 8k" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
             <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-600 via-purple-700 to-cyan-500 flex items-center justify-center text-sm shrink-0">🌃</span>
             <div>
               <p class="text-xs font-semibold text-white leading-tight">Cyberpunk Neon City</p>
@@ -238,7 +235,7 @@
             </div>
           </button>
 
-          <button type="button" data-ref="Minimalist Logo / Art" data-style="Sketch" data-prompt="Minimalist modern geometric tiger emblem logo, warm coral and matte black vector aesthetic, clean negative space" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle transition-all cursor-pointer text-left">
+          <button type="button" data-ref="Minimalist Logo / Art" data-style="Sketch" data-prompt="Minimalist modern geometric tiger emblem logo, warm coral and matte black vector aesthetic, clean negative space" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
             <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-sm shrink-0">💠</span>
             <div>
               <p class="text-xs font-semibold text-white leading-tight">Minimalist Logo / Art</p>
@@ -246,7 +243,7 @@
             </div>
           </button>
 
-          <button type="button" data-ref="Studio Portrait 85mm" data-style="Realistic" data-prompt="Editorial studio portrait shot on 85mm f/1.4 lens, dramatic rim lighting, subtle warm golden glow, ultra-detailed skin texture" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle transition-all cursor-pointer text-left">
+          <button type="button" data-ref="Studio Portrait 85mm" data-style="Realistic" data-prompt="Editorial studio portrait shot on 85mm f/1.4 lens, dramatic rim lighting, subtle warm golden glow, ultra-detailed skin texture" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
             <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-stone-600 via-amber-700 to-stone-900 flex items-center justify-center text-sm shrink-0">📸</span>
             <div>
               <p class="text-xs font-semibold text-white leading-tight">Studio Portrait 85mm</p>
@@ -254,7 +251,7 @@
             </div>
           </button>
 
-          <button type="button" data-ref="Anime Scenic Sunset" data-style="Anime" data-prompt="Breathtaking anime scenic sunset over a quiet hillside train station, Makoto Shinkai inspired clouds, golden hour light rays" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle transition-all cursor-pointer text-left">
+          <button type="button" data-ref="Anime Scenic Sunset" data-style="Anime" data-prompt="Breathtaking anime scenic sunset over a quiet hillside train station, Makoto Shinkai inspired clouds, golden hour light rays" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
             <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 via-orange-400 to-indigo-800 flex items-center justify-center text-sm shrink-0">🌅</span>
             <div>
               <p class="text-xs font-semibold text-white leading-tight">Anime Scenic Sunset</p>
@@ -262,7 +259,7 @@
             </div>
           </button>
 
-          <button type="button" data-ref="3D Product Render" data-style="3D Render" data-prompt="Sleek matte black wireless headphones floating with warm coral accent lighting, frosted glass podium, Octane 3D product render" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#1E2845] border border-borderSubtle transition-all cursor-pointer text-left">
+          <button type="button" data-ref="3D Product Render" data-style="3D Render" data-prompt="Sleek matte black wireless headphones floating with warm coral accent lighting, frosted glass podium, Octane 3D product render" class="ref-card shrink-0 flex items-center gap-2.5 p-2 pr-3 rounded-xl bg-bgInput hover:bg-[#23201d] border border-borderSubtle transition-all cursor-pointer text-left">
             <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 via-teal-700 to-zinc-900 flex items-center justify-center text-sm shrink-0">🧊</span>
             <div>
               <p class="text-xs font-semibold text-white leading-tight">3D Product Render</p>
@@ -274,7 +271,7 @@
 
       <!-- Prompt Textarea -->
       <div class="flex flex-col gap-1.5">
-        <label for="imagePromptInput" class="text-xs font-semibold text-[#D3D9EC]">
+        <label for="imagePromptInput" class="text-xs font-semibold text-[#d6d1c9]">
           Image Prompt
         </label>
         <textarea 
@@ -287,10 +284,10 @@
 
       <!-- Upload Reference Image (Optional / Image-to-Image) -->
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-semibold text-[#D3D9EC]">Upload Reference Image (Optional)</span>
+        <span class="text-xs font-semibold text-[#d6d1c9]">Upload Reference Image (Optional)</span>
         <input type="file" id="imgStudioFileInput" class="hidden" accept="image/*" />
         
-        <button type="button" id="imgStudioUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#1A2340] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#D3D9EC] transition-all cursor-pointer">
+        <button type="button" id="imgStudioUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#221f1c] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#d6d1c9] transition-all cursor-pointer">
           <span>🖼️</span>
           <span>Upload a photo (AI creates a new image inspired by it)</span>
         </button>
@@ -312,18 +309,18 @@
 
       <!-- Aspect Ratio Pills -->
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-semibold text-[#D3D9EC]">Aspect Ratio</span>
+        <span class="text-xs font-semibold text-[#d6d1c9]">Aspect Ratio</span>
         <div id="aspectPills" class="grid grid-cols-4 gap-2">
           <button type="button" data-ratio="1:1" class="ratio-pill py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm">
             1:1
           </button>
-          <button type="button" data-ratio="16:9" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-ratio="16:9" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             16:9
           </button>
-          <button type="button" data-ratio="9:16" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-ratio="9:16" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             9:16
           </button>
-          <button type="button" data-ratio="4:5" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-ratio="4:5" class="ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             4:5
           </button>
         </div>
@@ -331,21 +328,21 @@
 
       <!-- Art Style Pills -->
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-semibold text-[#D3D9EC]">Art Style</span>
+        <span class="text-xs font-semibold text-[#d6d1c9]">Art Style</span>
         <div id="stylePills" class="flex flex-wrap gap-2">
           <button type="button" data-style="Realistic" class="style-pill py-1.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm">
             Realistic
           </button>
-          <button type="button" data-style="Anime" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-style="Anime" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             Anime
           </button>
-          <button type="button" data-style="Digital Art" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-style="Digital Art" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             Digital Art
           </button>
-          <button type="button" data-style="3D Render" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-style="3D Render" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             3D Render
           </button>
-          <button type="button" data-style="Sketch" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle">
+          <button type="button" data-style="Sketch" class="style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle">
             Sketch
           </button>
         </div>
@@ -371,7 +368,7 @@
     </section>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1A2340] border border-borderSubtle text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#262320] border border-borderSubtle text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
       Copied to clipboard!
     </div>
 
@@ -465,7 +462,7 @@
           pill.className = "nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-md shadow-accent/15";
           pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         } else {
-          pill.className = "nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#243052] text-[#E2E6F3] border border-borderSubtle";
+          pill.className = "nav-pill shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-bgPill hover:bg-[#2d2926] text-[#e5e0d8] border border-borderSubtle";
         }
       });
 
@@ -515,10 +512,10 @@
     let hist = [], shown = [], curId = null, cbusy = false;
     let toolImageB64 = null;
 
-    const CHAT_BASE = 'flex-1 min-h-[45vh] max-h-[62vh] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50';
+    const CHAT_BASE = 'flex-1 min-h-[340px] max-h-[390px] overflow-y-auto flex flex-col justify-center items-center text-center px-3 py-4 rounded-xl bg-bgInput/50 border border-borderSubtle/50';
     const EMPTY_HTML = `
         <div class="w-11 h-11 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-xl mb-3">👋</div>
-        <p class="text-xs sm:text-sm text-[#D3D9EC] font-medium mb-1">Say hello 👋 Ask me anything</p>
+        <p class="text-xs sm:text-sm text-[#d6d1c9] font-medium mb-1">Say hello 👋 Ask me anything</p>
         <p class="text-xs text-textMuted leading-relaxed max-w-[280px]">Start typing below, or attach an image, PDF or text file with 📎 for instant help.</p>`;
 
     // ----- helpers -----
@@ -601,7 +598,7 @@
           wrapper.appendChild(img);
         } else {
           const badge = document.createElement('div');
-          badge.className = 'bg-bgCard border border-borderSubtle text-xs text-[#E2E6F3] px-3 py-1.5 rounded-xl';
+          badge.className = 'bg-bgCard border border-borderSubtle text-xs text-[#e5e0d8] px-3 py-1.5 rounded-xl';
           badge.textContent = '📎 ' + attachmentData.name;
           wrapper.appendChild(badge);
         }
@@ -610,8 +607,8 @@
       if (text) {
         bubble = document.createElement('div');
         bubble.className = isUser
-          ? 'bg-accent text-bgMain font-medium text-sm sm:text-base px-4 py-3 rounded-2xl rounded-br-sm text-left leading-relaxed whitespace-pre-wrap break-words'
-          : 'bg-[#17203A] border border-borderSubtle text-[#E8EBF6] text-sm sm:text-base px-4 py-3 rounded-2xl rounded-bl-sm text-left leading-relaxed whitespace-pre-wrap break-words';
+          ? 'bg-accent text-bgMain font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm text-left leading-relaxed whitespace-pre-wrap break-words'
+          : 'bg-[#252220] border border-borderSubtle text-[#ede9e3] text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-left leading-relaxed whitespace-pre-wrap break-words';
         bubble.textContent = text;
         wrapper.appendChild(bubble);
       }
@@ -734,7 +731,7 @@
         row.className = 'flex items-center gap-1 rounded-lg ' + (c.id === curId ? 'bg-bgCard' : '');
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'flex-1 min-w-0 text-left px-2.5 py-2 rounded-lg hover:bg-[#1E2845] cursor-pointer transition-colors';
+        b.className = 'flex-1 min-w-0 text-left px-2.5 py-2 rounded-lg hover:bg-[#23201d] cursor-pointer transition-colors';
         const t = document.createElement('p'); t.className = 'text-xs sm:text-sm text-white truncate'; t.textContent = c.title;
         const d = document.createElement('p'); d.className = 'text-[10px] text-textMuted';
         const dt = new Date(c.ts);
@@ -743,7 +740,7 @@
         b.addEventListener('click', () => openChat(c.id));
         const x = document.createElement('button');
         x.type = 'button'; x.title = 'Delete this chat'; x.textContent = '×';
-        x.className = 'w-7 h-7 shrink-0 rounded-lg text-textMuted hover:text-white hover:bg-[#243052] text-base cursor-pointer';
+        x.className = 'w-7 h-7 shrink-0 rounded-lg text-textMuted hover:text-white hover:bg-[#2d2926] text-base cursor-pointer';
         x.addEventListener('click', () => {
           saveAll(loadAll().filter((z) => z.id !== c.id));
           if (c.id === curId) resetChat();
@@ -770,11 +767,6 @@
       toggleHistory(false);
     }
     historyBtn.addEventListener('click', () => toggleHistory());
-    historyBtn.addEventListener('click', () => { if (currentMode !== 'chat') switchMode('chat'); });
-    newChatBtn.addEventListener('click', () => { if (currentMode !== 'chat') switchMode('chat'); });
-    document.addEventListener('click', (e) => {
-      if (e.target.isConnected && !historyPanel.classList.contains('hidden') && !historyPanel.contains(e.target) && !historyBtn.contains(e.target)) toggleHistory(false);
-    });
 
     
     // 3. Image Create Studio Logic (References, Image-to-Image Upload, Ratio, Style, Generation)
@@ -795,7 +787,7 @@
         if (p.getAttribute('data-style') === styleName) {
           p.className = "style-pill py-1.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm";
         } else {
-          p.className = "style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle";
+          p.className = "style-pill py-1.5 px-3 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle";
         }
       });
     }
@@ -804,11 +796,11 @@
     refCards.forEach(card => {
       card.addEventListener('click', () => {
         refCards.forEach(c => {
-          c.classList.remove('border-accent', 'bg-[#10312F]');
+          c.classList.remove('border-accent', 'bg-[#26211d]');
           c.classList.add('border-borderSubtle', 'bg-bgInput');
         });
         card.classList.remove('border-borderSubtle', 'bg-bgInput');
-        card.classList.add('border-accent', 'bg-[#10312F]');
+        card.classList.add('border-accent', 'bg-[#26211d]');
 
         imagePromptInput.value = card.getAttribute('data-prompt');
         const suggestedStyle = card.getAttribute('data-style');
@@ -847,7 +839,7 @@
       btn.addEventListener('click', () => {
         selectedRatio = btn.getAttribute('data-ratio');
         document.querySelectorAll('.ratio-pill').forEach(p => {
-          p.className = "ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#1E2845] text-[#D3D9EC] border border-borderSubtle";
+          p.className = "ratio-pill py-2 px-2 rounded-xl text-xs font-medium transition-all cursor-pointer bg-bgInput hover:bg-[#252320] text-[#d6d1c9] border border-borderSubtle";
         });
         btn.className = "ratio-pill py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-accent text-bgMain shadow-sm";
       });
@@ -891,7 +883,7 @@
       imageOutputArea.innerHTML = `
         <div class="w-full aspect-square rounded-xl bg-bgInput border border-borderSubtle flex flex-col items-center justify-center gap-2 p-6 text-center animate-pulse-glow">
           <span class="text-2xl">🎨</span>
-          <p class="text-xs font-medium text-[#D3D9EC]">Creating ${style} image (${ratio})...</p>
+          <p class="text-xs font-medium text-[#d6d1c9]">Creating ${style} image (${ratio})...</p>
         </div>`;
       try {
         const body = { mode: 'image', text: promptVal, o1: style, o2: ratio };
@@ -920,7 +912,7 @@
         document.getElementById('genImg').src = src;
         document.getElementById('genPromptText').textContent = promptVal;
         const save = document.getElementById('genSave');
-        save.href = src; save.download = 'vritti-' + Date.now() + '.jpg';
+        save.href = src; save.download = 'indranil-ai-' + Date.now() + '.jpg';
       } catch (e) {
         imageOutputArea.innerHTML = '<div id="imgErr" class="w-full rounded-xl bg-bgInput border border-borderSubtle p-4 text-xs" style="color:#f87171"></div>';
         document.getElementById('imgErr').textContent = (e && e.message) || 'Something went wrong. Please try again.';
@@ -948,10 +940,10 @@
 
         <!-- Upload Image / Reference Option (Included in ALL tools) -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-[#D3D9EC]">Upload Image / Reference (Optional)</span>
+          <span class="text-xs font-semibold text-[#d6d1c9]">Upload Image / Reference (Optional)</span>
           <input type="file" id="toolImageFileInput" class="hidden" accept="image/*" />
           
-          <button type="button" id="toolImageUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#1A2340] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#D3D9EC] transition-all cursor-pointer">
+          <button type="button" id="toolImageUploadBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-bgInput hover:bg-[#221f1c] border border-dashed border-borderSubtle hover:border-accent/60 text-xs sm:text-sm text-[#d6d1c9] transition-all cursor-pointer">
             <span>📎</span>
             <span>Upload image — ${cfg.uploadHint}</span>
           </button>
@@ -986,14 +978,14 @@
         <!-- Dropdown Selectors -->
         <div class="grid grid-cols-2 gap-3">
           <div class="flex flex-col gap-1.5">
-            <label for="opt1Select" class="text-xs font-semibold text-[#D3D9EC]">${cfg.opt1Label}</label>
+            <label for="opt1Select" class="text-xs font-semibold text-[#d6d1c9]">${cfg.opt1Label}</label>
             <select id="opt1Select" class="h-11 w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 pr-9 text-xs sm:text-sm text-white cursor-pointer transition-colors">
               ${cfg.opt1Options.map(o => `<option value="${o}">${o}</option>`).join('')}
             </select>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="opt2Select" class="text-xs font-semibold text-[#D3D9EC]">${cfg.opt2Label}</label>
+            <label for="opt2Select" class="text-xs font-semibold text-[#d6d1c9]">${cfg.opt2Label}</label>
             <select id="opt2Select" class="h-11 w-full bg-bgInput border border-borderSubtle focus:border-accent focus:outline-none rounded-xl px-3.5 pr-9 text-xs sm:text-sm text-white cursor-pointer transition-colors">
               ${cfg.opt2Options.map(o => `<option value="${o}">${o}</option>`).join('')}
             </select>
@@ -1066,7 +1058,7 @@
               <span id="resLabel" class="text-xs font-semibold text-white"></span>
               <button type="button" id="copyResultBtn" class="text-xs font-medium text-accent hover:underline cursor-pointer">Copy text</button>
             </div>
-            <div id="resText" class="bg-bgInput border border-borderSubtle rounded-xl p-3.5 text-sm text-[#E2E6F3] whitespace-pre-line leading-relaxed"></div>`;
+            <div id="resText" class="bg-bgInput border border-borderSubtle rounded-xl p-3.5 text-sm text-[#e5e0d8] whitespace-pre-line leading-relaxed"></div>`;
           document.getElementById('resLabel').textContent = 'Result (' + opt1 + ' · ' + opt2 + ')';
           document.getElementById('resText').textContent = d.text;
           document.getElementById('copyResultBtn').addEventListener('click', () => {
